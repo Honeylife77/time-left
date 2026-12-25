@@ -1,0 +1,2680 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIME LEFT – 당신에게 남은 시간</title>
+  <meta name="description" content="Time waits for no one. 당신에게 남은 시간을 실시간 카운트다운으로 확인하고 매 순간의 가치를 되새겨보세요." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TIME LEFT – 당신에게 남은 시간" />
+  <meta property="og:description" content="영원한 시간은 없습니다. 목표 수명까지 남은 시간을 실시간으로 확인하세요." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23091124'/%3E%3Cpath d='M20 14h24M20 50h24M40 14v7.5a6 6 0 0 1-1.76 4.24L32 32l-6.24-6.26A6 6 0 0 1 24 21.5V14M24 50v-7.5a6 6 0 0 1 1.76-4.24L32 32l6.24 6.26A6 6 0 0 1 40 42.5V50' fill='none' stroke='%2360a5fa' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    :root {
+      --bg-deep: #04070f;
+      --bg-navy: #091124;
+      --bg-glow: rgba(59, 130, 246, 0.14);
+      --surface: rgba(15, 23, 42, 0.72);
+      --subcard-bg: rgba(4, 7, 15, 0.48);
+      --hms-bg: rgba(4, 7, 15, 0.55);
+      --btn-subtle-bg: rgba(255, 255, 255, 0.05);
+      --input-bg: rgba(15, 23, 42, 0.9);
+      --modal-bg: #0b1326;
+      --toast-bg: #1e293b;
+      --toast-color: #ffffff;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-active: rgba(96, 165, 250, 0.55);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --hero-title-grad: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      --timer-color: #ffffff;
+      --timer-shadow: 0 0 35px rgba(96, 165, 250, 0.22);
+      --timer-font: inherit;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --btn-primary-bg: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      --warn: #fbbf24;
+      --color-scheme: dark;
+      --radius-lg: 24px;
+      --radius-md: 14px;
+      --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      --timer-scale: 1;
+    }
+
+    /* 1. Midnight Navy */
+    body[data-theme="midnight"] { --bg-deep: #04070f; --bg-navy: #091124; }
+
+    /* 2. Pure OLED Black */
+    body[data-theme="oled"] {
+      --bg-deep: #000000; --bg-navy: #030305; --bg-glow: rgba(255, 255, 255, 0.04);
+      --surface: rgba(8, 8, 10, 0.92); --subcard-bg: rgba(0, 0, 0, 0.7); --hms-bg: #050505;
+      --border: rgba(255, 255, 255, 0.14); --timer-shadow: none;
+      --accent: #e2e8f0; --accent-soft: rgba(255, 255, 255, 0.12);
+    }
+
+    /* 3. Classic Flip Clock */
+    body[data-theme="flip"] {
+      --bg-deep: #090b10; --bg-navy: #141821; --bg-glow: rgba(148, 163, 184, 0.08);
+      --surface: rgba(22, 26, 35, 0.88); --accent: #93c5fd;
+      --timer-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    /* 4. Cyber Neon */
+    body[data-theme="neon"] {
+      --bg-deep: #04020c; --bg-navy: #11082b; --bg-glow: rgba(0, 240, 255, 0.14);
+      --surface: rgba(12, 8, 32, 0.82); --hms-bg: rgba(6, 4, 20, 0.8);
+      --border: rgba(0, 240, 255, 0.28); --border-active: rgba(244, 114, 182, 0.7);
+      --accent: #22d3ee; --accent-soft: rgba(34, 211, 238, 0.16);
+      --timer-color: #ecfeff;
+      --timer-shadow: 0 0 18px rgba(34, 211, 238, 0.65), 0 0 42px rgba(236, 72, 153, 0.35);
+      --btn-primary-bg: linear-gradient(135deg, #06b6d4 0%, #ec4899 100%);
+    }
+
+    /* 5. Retro Amber LED */
+    body[data-theme="retro"] {
+      --bg-deep: #0b0906; --bg-navy: #17120a; --bg-glow: rgba(245, 158, 11, 0.11);
+      --surface: rgba(24, 19, 12, 0.88); --hms-bg: #0c0904;
+      --border: rgba(245, 158, 11, 0.26); --border-active: rgba(251, 191, 36, 0.65);
+      --accent: #fbbf24; --accent-soft: rgba(245, 158, 11, 0.16);
+      --timer-color: #fbbf24; --timer-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+      --timer-font: 'Courier New', Consolas, ui-monospace, monospace;
+      --btn-primary-bg: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    }
+
+    /* 6. Champagne Gold */
+    body[data-theme="gold"] {
+      --bg-deep: #090705; --bg-navy: #17130d; --bg-glow: rgba(212, 175, 55, 0.12);
+      --surface: rgba(22, 18, 12, 0.86); --hms-bg: rgba(12, 10, 6, 0.78);
+      --border: rgba(212, 175, 55, 0.26); --border-active: rgba(234, 179, 8, 0.65);
+      --accent: #eab308; --accent-soft: rgba(234, 179, 8, 0.15);
+      --timer-color: #fef3c7; --timer-shadow: 0 0 26px rgba(212, 175, 55, 0.28);
+      --timer-font: Georgia, 'Times New Roman', serif;
+      --btn-primary-bg: linear-gradient(135deg, #ca8a04 0%, #a16207 100%);
+    }
+
+    /* 7. Minimal Paper Light */
+    body[data-theme="light"] {
+      --bg-deep: #eef2f6; --bg-navy: #ffffff; --bg-glow: rgba(59, 130, 246, 0.08);
+      --surface: rgba(255, 255, 255, 0.92); --subcard-bg: #f8fafc; --hms-bg: #f1f5f9;
+      --btn-subtle-bg: rgba(15, 23, 42, 0.05); --input-bg: #ffffff; --modal-bg: #ffffff;
+      --toast-bg: #0f172a; --toast-color: #ffffff;
+      --border: rgba(15, 23, 42, 0.12); --border-active: rgba(37, 99, 235, 0.55);
+      --text-primary: #0f172a; --text-secondary: #334155; --text-muted: #64748b;
+      --hero-title-grad: linear-gradient(180deg, #0f172a 0%, #334155 100%);
+      --timer-color: #0f172a; --timer-shadow: none;
+      --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.12); --color-scheme: light;
+    }
+
+    /* 8. Aurora Violet */
+    body[data-theme="aurora"] {
+      --bg-deep: #080414; --bg-navy: #1c1038; --bg-glow: rgba(167, 139, 250, 0.18);
+      --surface: rgba(24, 15, 48, 0.78); --hms-bg: rgba(12, 7, 28, 0.65);
+      --border: rgba(167, 139, 250, 0.25); --border-active: rgba(52, 211, 153, 0.6);
+      --accent: #c4b5fd; --accent-soft: rgba(167, 139, 250, 0.18);
+      --timer-color: #f5f3ff;
+      --timer-shadow: 0 0 32px rgba(167, 139, 250, 0.42), 0 0 60px rgba(52, 211, 153, 0.18);
+      --btn-primary-bg: linear-gradient(135deg, #8b5cf6 0%, #10b981 100%);
+    }
+
+    /* 9. Terminal Green */
+    body[data-theme="terminal"] {
+      --bg-deep: #020804; --bg-navy: #07170d; --bg-glow: rgba(34, 197, 94, 0.12);
+      --surface: rgba(5, 18, 10, 0.9); --hms-bg: #030d07;
+      --border: rgba(34, 197, 94, 0.3); --border-active: rgba(74, 222, 128, 0.75);
+      --accent: #4ade80; --accent-soft: rgba(34, 197, 94, 0.15);
+      --timer-color: #4ade80; --timer-shadow: 0 0 18px rgba(34, 197, 94, 0.45);
+      --timer-font: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      --btn-primary-bg: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    }
+
+    /* 10. Chrono Bezel */
+    body[data-theme="bezel"] {
+      --bg-deep: #0b0d12; --bg-navy: #191e29; --bg-glow: rgba(239, 68, 68, 0.08);
+      --surface: rgba(23, 27, 36, 0.88); --hms-bg: rgba(13, 16, 23, 0.88);
+      --border: rgba(203, 213, 225, 0.22); --border-active: rgba(248, 113, 113, 0.65);
+      --accent: #f87171; --accent-soft: rgba(239, 68, 68, 0.14);
+      --timer-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      --btn-primary-bg: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+    }
+
+    body[data-size="md"] { --timer-scale: 1; }
+    body[data-size="lg"] { --timer-scale: 1.1; }
+    body[data-size="xl"] { --timer-scale: 1.2; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background: radial-gradient(circle at 50% 0%, var(--bg-navy) 0%, var(--bg-deep) 78%);
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .ambient-glow {
+      position: fixed;
+      top: -15vh; left: 50%; transform: translateX(-50%);
+      width: 75vw; max-width: 900px; height: 45vh;
+      background: radial-gradient(ellipse at center, var(--bg-glow) 0%, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .container {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 1060px; margin: 0 auto; padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      padding: 18px 0;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--text-primary); white-space: nowrap;
+    }
+
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--accent-soft); border: 1px solid var(--border-active);
+      display: flex; align-items: center; justify-content: center; color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-name { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.12em; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+
+    .btn-ghost {
+      background: var(--btn-subtle-bg); border: 1px solid var(--border);
+      color: var(--text-secondary); padding: 8px 13px; border-radius: 999px;
+      font-size: 0.84rem; font-weight: 500; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: var(--transition); font-family: inherit; white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      background: var(--accent-soft); color: var(--text-primary); border-color: var(--border-active);
+    }
+
+    .lang-switch {
+      display: inline-flex; background: var(--btn-subtle-bg);
+      border: 1px solid var(--border); border-radius: 999px; padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: var(--transition); font-family: inherit; white-space: nowrap;
+    }
+
+    .lang-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+    /* Hero */
+    .hero { padding: 44px 0 32px; text-align: center; }
+
+    .quote-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      flex-wrap: wrap; padding: 6px 16px; border-radius: 999px;
+      background: var(--accent-soft); border: 1px solid var(--border-active);
+      color: var(--accent); font-size: 0.84rem; font-weight: 500; margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 4.5vw, 3rem); font-weight: 800; letter-spacing: -0.02em;
+      margin-bottom: 10px; background: var(--hero-title-grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      word-break: keep-all;
+    }
+
+    .hero-sub {
+      color: var(--text-secondary); font-size: 1rem; max-width: 580px; margin: 0 auto;
+      word-break: keep-all;
+    }
+
+    /* Countdown Card */
+    .countdown-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 40px 24px; margin-top: 26px;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(18px); text-align: center; position: relative; overflow: hidden;
+      transition: var(--transition);
+    }
+
+    .countdown-card::before {
+      content: ''; position: absolute; top: 0; left: 15%; right: 15%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.6;
+    }
+
+    .countdown-top-meta {
+      display: flex; justify-content: center; align-items: center; gap: 10px;
+      flex-wrap: wrap; margin-bottom: 10px;
+    }
+
+    .countdown-label {
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.22em;
+      color: var(--accent); text-transform: uppercase; white-space: nowrap;
+    }
+
+    .precision-badge {
+      font-size: 0.74rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+      background: var(--btn-subtle-bg); color: var(--text-secondary);
+      border: 1px solid var(--border); white-space: nowrap;
+    }
+
+    .precision-badge.exact {
+      background: rgba(16, 185, 129, 0.14); color: #10b981; border-color: rgba(16, 185, 129, 0.38);
+    }
+
+    .countdown-subtitle { font-size: 0.96rem; color: var(--text-secondary); margin-bottom: 24px; }
+
+    .timer-primary {
+      font-family: var(--timer-font);
+      font-size: min(calc(clamp(2rem, 5.5vw, 3.9rem) * var(--timer-scale)), 11vw);
+      font-weight: 800; letter-spacing: -0.02em; color: var(--timer-color);
+      font-variant-numeric: tabular-nums; line-height: 1.2; margin-bottom: 22px;
+      text-shadow: var(--timer-shadow); transition: var(--transition);
+      display: flex; justify-content: center; align-items: baseline; flex-wrap: wrap; gap: 4px 16px;
+    }
+
+    .tp-group { display: inline-flex; align-items: baseline; white-space: nowrap; }
+
+    .timer-primary .unit {
+      font-size: 0.44em; font-weight: 500; color: var(--text-secondary); margin-left: 4px;
+    }
+
+    /* 4-block HMS.MS row */
+    .timer-hms {
+      display: inline-flex; align-items: center; justify-content: center; flex-wrap: nowrap;
+      gap: clamp(4px, 1.8vw, 20px);
+      padding: 16px clamp(10px, 2.8vw, 28px);
+      background: var(--hms-bg); border: 1px solid var(--border); border-radius: var(--radius-md);
+      margin-bottom: 26px; max-width: 100%; position: relative; transition: var(--transition);
+    }
+
+    .hms-block {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-width: clamp(36px, 9vw, 68px); position: relative; flex-shrink: 0;
+    }
+
+    .hms-block.ms-block { min-width: clamp(50px, 13vw, 96px); }
+
+    .hms-val {
+      font-family: var(--timer-font);
+      font-size: min(calc(clamp(1.35rem, 3.6vw, 2.7rem) * var(--timer-scale)), 7.6vw);
+      font-weight: 700; color: var(--timer-color); text-shadow: var(--timer-shadow);
+      font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap;
+    }
+
+    .hms-val.ms-val { color: var(--accent); }
+
+    .hms-unit {
+      font-size: clamp(0.65rem, 1.8vw, 0.76rem); color: var(--text-muted);
+      margin-top: 7px; font-weight: 500; letter-spacing: 0.04em; white-space: nowrap;
+    }
+
+    .hms-colon {
+      font-family: var(--timer-font);
+      font-size: min(calc(clamp(1.1rem, 2.6vw, 1.9rem) * var(--timer-scale)), 5.8vw);
+      color: var(--accent); opacity: 0.6; font-weight: 300; margin-top: -18px; flex-shrink: 0;
+    }
+
+    .hms-dot { font-weight: 700; opacity: 0.75; }
+
+    /* Special Theme Shapes */
+    body[data-theme="flip"] .timer-hms {
+      background: transparent; border: none; padding: 6px 0; gap: clamp(5px, 1.6vw, 14px);
+    }
+
+    body[data-theme="flip"] .hms-block {
+      background: linear-gradient(180deg, #272d3a 0%, #1c212c 49%, #10141c 50%, #1b202b 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px;
+      padding: clamp(10px, 2vw, 14px) clamp(6px, 2vw, 14px) clamp(8px, 1.5vw, 10px);
+      min-width: clamp(48px, 14vw, 76px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    body[data-theme="flip"] .hms-block.ms-block { min-width: clamp(64px, 19vw, 102px); }
+
+    body[data-theme="flip"] .hms-block::after {
+      content: ''; position: absolute; left: 0; right: 0; top: 43%; height: 2px;
+      background: rgba(0, 0, 0, 0.72); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    body[data-theme="flip"] .hms-colon { display: none; }
+
+    body[data-theme="neon"] .timer-hms {
+      box-shadow: 0 0 25px rgba(34, 211, 238, 0.22), inset 0 0 18px rgba(236, 72, 153, 0.14);
+      border-radius: 18px;
+    }
+
+    body[data-theme="retro"] .timer-hms {
+      border-radius: 6px; border-width: 2px;
+      background-image: repeating-linear-gradient(0deg, rgba(251, 191, 36, 0.03) 0px, rgba(251, 191, 36, 0.03) 1px, transparent 1px, transparent 3px);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+    }
+
+    body[data-theme="gold"] .timer-hms {
+      border-radius: 4px; border: 1px solid rgba(212, 175, 55, 0.42);
+      box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.07);
+    }
+
+    body[data-theme="terminal"] .countdown-card,
+    body[data-theme="terminal"] .timer-hms,
+    body[data-theme="terminal"] .control-group,
+    body[data-theme="terminal"] .insight-card,
+    body[data-theme="terminal"] .progress-card { border-radius: 4px; }
+    body[data-theme="terminal"] .timer-hms { border-style: dashed; }
+
+    body[data-theme="bezel"] .timer-hms {
+      border-radius: 999px;
+      padding: clamp(14px, 2.5vw, 20px) clamp(16px, 4vw, 44px);
+      border: 3px solid rgba(203, 213, 225, 0.3);
+      box-shadow: 0 0 0 6px rgba(15, 23, 42, 0.9), 0 0 0 7px rgba(203, 213, 225, 0.16), inset 0 4px 18px rgba(0, 0, 0, 0.7);
+    }
+
+    body[data-theme="bezel"] #remSeconds,
+    body[data-theme="bezel"] #remMillis { color: #f87171; }
+
+    .prompt-message { display: none; padding: 34px 20px; color: var(--text-secondary); }
+    .prompt-message h3 { font-size: 1.3rem; color: var(--accent); margin-bottom: 8px; }
+
+    .countdown-actions {
+      display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+
+    .btn-primary, .btn-outline {
+      padding: 11px 18px; border-radius: 999px; font-size: 0.88rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: var(--transition); font-family: inherit; white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-bg); color: #ffffff; border: none; font-weight: 600;
+      box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+    .btn-outline {
+      background: var(--btn-subtle-bg); color: var(--text-primary);
+      border: 1px solid var(--border); font-weight: 500;
+    }
+
+    .btn-outline:hover { background: var(--accent-soft); border-color: var(--border-active); }
+
+    /* Theme & Size Toolbar */
+    .display-toolbar {
+      margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border);
+      display: flex; justify-content: center; align-items: center; gap: 14px 22px;
+      flex-wrap: wrap; font-size: 0.82rem; color: var(--text-muted);
+    }
+
+    .toolbar-group { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+    .theme-switcher-pill {
+      display: inline-flex; align-items: center; gap: 2px;
+      background: var(--subcard-bg); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px;
+    }
+
+    .theme-nav-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: transparent; color: var(--text-secondary); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; transition: var(--transition); flex-shrink: 0;
+    }
+
+    .theme-nav-btn:hover { background: var(--accent-soft); color: var(--accent); }
+
+    .theme-open-btn {
+      background: var(--accent-soft); border: 1px solid var(--border-active); color: var(--accent);
+      padding: 5px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: var(--transition); font-family: inherit; white-space: nowrap;
+    }
+
+    .theme-open-btn:hover { filter: brightness(1.1); }
+
+    .mini-chip {
+      background: var(--btn-subtle-bg); border: 1px solid var(--border); color: var(--text-secondary);
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem;
+      cursor: pointer; transition: var(--transition); font-family: inherit; white-space: nowrap;
+    }
+
+    .mini-chip.active {
+      background: var(--accent-soft); border-color: var(--border-active);
+      color: var(--accent); font-weight: 600;
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      margin-top: 26px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 28px; backdrop-filter: blur(12px);
+    }
+
+    .panel-top-row {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 24px;
+    }
+
+    .mode-tabs {
+      display: inline-flex; background: var(--subcard-bg);
+      border: 1px solid var(--border); border-radius: 12px; padding: 4px;
+    }
+
+    .mode-tab {
+      background: transparent; border: none; color: var(--text-secondary);
+      padding: 9px 16px; border-radius: 9px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; transition: var(--transition); font-family: inherit; white-space: nowrap;
+    }
+
+    .mode-tab.active {
+      background: var(--accent-soft); color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--border-active);
+    }
+
+    .controls-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; }
+
+    .control-group {
+      background: var(--subcard-bg); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 20px; text-align: left;
+    }
+
+    .control-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 14px;
+    }
+
+    .control-title { font-size: 0.9rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+    .control-value { font-size: 1.35rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .age-stepper { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+
+    .step-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--btn-subtle-bg); color: var(--text-primary); font-size: 1.2rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: var(--transition); flex-shrink: 0;
+    }
+
+    .step-btn:hover { background: var(--accent-soft); border-color: var(--border-active); color: var(--accent); }
+
+    input[type="range"] {
+      -webkit-appearance: none; width: 100%; height: 6px;
+      background: var(--border); border-radius: 999px; outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); border: 3px solid #ffffff; cursor: pointer;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Fixed 2-row balanced chips for decades (5 top + 4 bottom) */
+    #decadeChips {
+      display: flex; flex-wrap: wrap; gap: 7px;
+    }
+
+    #decadeChips .chip {
+      flex: 1 1 calc(20% - 7px);
+      text-align: center;
+      padding: 7px 4px;
+    }
+
+    /* Fixed 2-row grid for target ages (4 top + custom full width bottom) */
+    #targetChips {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 12px;
+    }
+
+    #targetChips .chip {
+      text-align: center; padding: 7px 4px;
+    }
+
+    #targetChips .chip[data-target="custom"] {
+      grid-column: 1 / -1;
+    }
+
+    .chip {
+      background: var(--btn-subtle-bg); border: 1px solid var(--border); color: var(--text-secondary);
+      padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 500;
+      cursor: pointer; transition: var(--transition); font-family: inherit; white-space: nowrap;
+    }
+
+    .chip:hover:not(:disabled) { background: var(--accent-soft); color: var(--text-primary); }
+    .chip.active { background: var(--accent-soft); border-color: var(--border-active); color: var(--accent); font-weight: 600; }
+    .chip:disabled { opacity: 0.35; cursor: not-allowed; text-decoration: line-through; }
+
+    .dob-wrapper { display: flex; flex-direction: column; gap: 10px; }
+
+    .date-input {
+      width: 100%; padding: 12px 16px; border-radius: 10px;
+      background: var(--input-bg); border: 1px solid var(--border);
+      color: var(--text-primary); font-size: 1rem; font-family: inherit;
+      color-scheme: var(--color-scheme);
+    }
+
+    .privacy-note {
+      font-size: 0.8rem; color: var(--text-muted); display: flex;
+      align-items: flex-start; gap: 6px; line-height: 1.45; word-break: keep-all;
+    }
+
+    .custom-target-row {
+      margin-top: 12px; display: none; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+
+    .custom-target-row.visible { display: flex; }
+
+    .num-input {
+      width: 110px; padding: 8px 12px; border-radius: 8px;
+      background: var(--input-bg); border: 1px solid var(--border);
+      color: var(--text-primary); font-size: 0.95rem; font-family: inherit;
+    }
+
+    .validation-msg { display: none; margin-top: 6px; font-size: 0.8rem; color: var(--warn); font-weight: 500; }
+    .validation-msg.visible { display: block; }
+    .mode-hint { margin-top: 16px; font-size: 0.82rem; color: var(--text-muted); text-align: left; word-break: keep-all; }
+
+    /* Life Insights */
+    .section-block { margin-top: 44px; }
+
+    .section-heading {
+      display: flex; align-items: baseline; justify-content: space-between;
+      margin-bottom: 18px; gap: 8px 16px; flex-wrap: wrap;
+    }
+
+    .section-heading h2 { font-size: 1.32rem; font-weight: 700; word-break: keep-all; }
+    .section-heading p { font-size: 0.9rem; color: var(--text-muted); word-break: keep-all; }
+
+    .progress-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 24px; margin-bottom: 16px;
+    }
+
+    .progress-legend {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      flex-wrap: wrap; gap: 12px; margin-bottom: 14px;
+    }
+
+    .legend-item { display: flex; flex-direction: column; gap: 2px; }
+
+    .legend-label {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.84rem;
+      color: var(--text-secondary); font-weight: 600; white-space: nowrap;
+    }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .dot.lived { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .dot.left { background: var(--text-muted); }
+
+    .legend-val { font-size: clamp(1.15rem, 3vw, 1.4rem); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .legend-val.lived { color: var(--accent); }
+    .legend-val.left { color: var(--text-primary); }
+
+    .stacked-bar {
+      width: 100%; height: 22px; background: var(--subcard-bg); border-radius: 999px;
+      overflow: hidden; display: flex; border: 1px solid var(--border); padding: 2px;
+    }
+
+    .bar-lived {
+      height: 100%; background: var(--btn-primary-bg); border-radius: 999px 2px 2px 999px;
+      transition: width 0.5s ease; min-width: 2px;
+    }
+
+    .bar-remaining {
+      height: 100%; flex: 1; background: var(--btn-subtle-bg);
+      border-radius: 2px 999px 999px 2px; margin-left: 2px;
+    }
+
+    .progress-ticks {
+      display: flex; justify-content: space-between; margin-top: 8px;
+      font-size: 0.74rem; color: var(--text-muted); font-variant-numeric: tabular-nums;
+    }
+
+    .progress-sub {
+      margin-top: 10px; display: flex; justify-content: space-between;
+      font-size: 0.84rem; color: var(--text-secondary); flex-wrap: wrap; gap: 8px;
+    }
+
+    .insights-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+
+    .insight-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 20px; transition: var(--transition);
+      display: flex; flex-direction: column;
+    }
+
+    .insight-card:hover { border-color: var(--border-active); transform: translateY(-2px); }
+    .insight-icon { font-size: 1.3rem; margin-bottom: 8px; display: inline-block; }
+    .insight-label { font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 6px; white-space: nowrap; }
+    .insight-val {
+      font-size: clamp(1.2rem, 2.3vw, 1.55rem); font-weight: 800; color: var(--text-primary);
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .insight-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; line-height: 1.4; word-break: keep-all; }
+
+    /* Age Directory: 5x2 PC / 2x5 Mobile */
+    .ages-preview-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 24px;
+    }
+
+    .ages-strip {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 6px;
+    }
+
+    .age-link-btn {
+      background: var(--subcard-bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 8px; color: var(--text-primary); cursor: pointer;
+      text-align: center; transition: var(--transition); font-family: inherit;
+    }
+
+    .age-link-btn:hover, .age-link-btn.active { background: var(--accent-soft); border-color: var(--border-active); }
+    .age-link-btn strong { display: block; font-size: 1.05rem; color: var(--text-primary); white-space: nowrap; }
+    .age-link-btn span { font-size: 0.78rem; color: var(--accent); white-space: nowrap; }
+
+    /* Footer */
+    footer {
+      margin-top: 60px; padding: 38px 0 54px; border-top: 1px solid var(--border); text-align: center;
+    }
+
+    .footer-quote { font-size: 1.12rem; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+    .footer-quote-sub { font-size: 0.92rem; color: var(--accent); margin-bottom: 20px; }
+
+    .footer-links { display: flex; justify-content: center; gap: 22px; flex-wrap: wrap; margin-bottom: 14px; }
+
+    .footer-link {
+      background: transparent; border: none; color: var(--text-secondary); font-size: 0.86rem;
+      cursor: pointer; text-decoration: underline; text-underline-offset: 4px;
+      font-family: inherit; white-space: nowrap;
+    }
+
+    .footer-link:hover { color: var(--accent); }
+    .footer-meta { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 4, 10, 0.8); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--modal-bg); color: var(--text-primary); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); width: 100%; max-width: 760px; max-height: 88vh;
+      display: flex; flex-direction: column; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal.medium { max-width: 580px; }
+
+    .modal-header {
+      padding: 18px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+
+    .modal-header h3 { font-size: 1.1rem; font-weight: 700; }
+
+    .modal-close {
+      background: transparent; border: none; color: var(--text-secondary);
+      font-size: 1.5rem; cursor: pointer; line-height: 1; flex-shrink: 0;
+    }
+
+    .modal-close:hover { color: var(--text-primary); }
+    .modal-body { padding: 22px 24px; overflow-y: auto; }
+
+    .all-ages-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+
+    .all-age-item {
+      background: var(--btn-subtle-bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 4px; text-align: center; color: var(--text-primary); font-size: 0.88rem;
+      font-weight: 600; cursor: pointer; transition: var(--transition); font-family: inherit; white-space: nowrap;
+    }
+
+    .all-age-item:hover, .all-age-item.active { background: var(--accent-soft); border-color: var(--border-active); color: var(--accent); }
+
+    /* 10 Themes Grid */
+    .themes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+    .theme-card {
+      display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 14px;
+      background: var(--subcard-bg); border: 1px solid var(--border); cursor: pointer;
+      text-align: left; color: var(--text-primary); transition: var(--transition); font-family: inherit;
+    }
+
+    .theme-card:hover { border-color: var(--border-active); transform: translateY(-2px); }
+    .theme-card.active { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+    .theme-swatch {
+      width: 54px; height: 44px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.82rem; font-weight: 800; letter-spacing: 0.04em;
+    }
+
+    .theme-info strong { display: block; font-size: 0.94rem; margin-bottom: 2px; }
+    .theme-info span { display: block; font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; word-break: keep-all; }
+
+    .share-preview-img { width: 100%; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 16px; display: block; }
+
+    .info-list {
+      list-style: none; display: flex; flex-direction: column; gap: 14px;
+      font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; word-break: keep-all;
+    }
+
+    .info-list strong { color: var(--text-primary); display: block; margin-bottom: 3px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--toast-bg); color: var(--toast-color); border: 1px solid var(--border-active);
+      padding: 12px 22px; border-radius: 999px; font-size: 0.9rem; font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); opacity: 0; pointer-events: none;
+      transition: all 0.3s ease; z-index: 2000; max-width: 90vw; text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Immersive Fullscreen Mode */
+    body.immersive-mode header,
+    body.immersive-mode .hero > .quote-pill,
+    body.immersive-mode .hero > h1,
+    body.immersive-mode .hero > .hero-sub,
+    body.immersive-mode .controls-panel,
+    body.immersive-mode .section-block,
+    body.immersive-mode footer,
+    body.immersive-mode .countdown-actions,
+    body.immersive-mode .display-toolbar { display: none !important; }
+
+    body.immersive-mode .container {
+      max-width: 100%; min-height: 100vh; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; padding: 24px;
+    }
+
+    body.immersive-mode .hero { padding: 0; width: 100%; max-width: 1120px; }
+
+    body.immersive-mode .countdown-card {
+      margin-top: 0; background: transparent; border: none; box-shadow: none;
+      backdrop-filter: none; padding: 16px;
+    }
+
+    body.immersive-mode .countdown-card::before { display: none; }
+    body.immersive-mode .timer-primary { font-size: min(clamp(2.4rem, 7.5vw, 5.6rem), 12vw); }
+    body.immersive-mode .timer-hms { padding: clamp(16px, 3vw, 28px) clamp(14px, 3.5vw, 40px); }
+    body.immersive-mode .hms-val { font-size: min(clamp(1.8rem, 5.2vw, 4rem), 8.2vw); }
+
+    .exit-fullscreen-btn {
+      display: none; position: fixed; top: 20px; right: 20px; z-index: 500;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary);
+      padding: 10px 16px; border-radius: 999px; font-size: 0.85rem; cursor: pointer;
+      backdrop-filter: blur(8px); font-family: inherit; white-space: nowrap;
+    }
+
+    .exit-fullscreen-btn:hover { color: var(--text-primary); border-color: var(--accent); }
+    body.immersive-mode .exit-fullscreen-btn { display: inline-flex; align-items: center; gap: 6px; }
+
+    .immersive-meta {
+      display: none; margin-top: 20px; color: var(--text-muted);
+      font-size: 0.9rem; letter-spacing: 0.06em;
+    }
+
+    body.immersive-mode .immersive-meta { display: block; }
+
+    .wakelock-indicator { display: inline-block; margin-top: 8px; font-size: 0.76rem; color: #10b981; opacity: 0.9; }
+    .wakelock-indicator.unsupported { color: var(--text-muted); }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .insights-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 820px) {
+      .controls-grid { grid-template-columns: 1fr; }
+      .countdown-card { padding: 30px 16px; }
+    }
+
+    @media (max-width: 720px) {
+      .countdown-actions {
+        display: grid; grid-template-columns: repeat(2, 1fr);
+        max-width: 460px; margin: 0 auto; gap: 8px;
+      }
+      .countdown-actions .btn-primary,
+      .countdown-actions .btn-outline {
+        width: 100%; padding: 11px 10px; font-size: 0.84rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .themes-grid { grid-template-columns: 1fr; }
+      .ages-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .container { padding: 0 14px; }
+      header { padding: 14px 0; }
+      .header-actions { width: 100%; justify-content: space-between; }
+      .controls-panel { padding: 18px 14px; }
+      .control-group { padding: 16px 14px; }
+      .mode-tabs { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+      .mode-tab { padding: 9px 6px; font-size: 0.8rem; text-align: center; }
+      .timer-hms { padding: 14px 10px; gap: 4px; }
+      .hms-unit { font-size: 0.64rem; }
+      .insight-card { padding: 16px 14px; }
+      .insight-label { font-size: 0.8rem; }
+      .insight-desc { font-size: 0.74rem; }
+    }
+  </style>
+</head>
+<body data-theme="midnight" data-size="md">
+  <div class="ambient-glow"></div>
+
+  <button class="exit-fullscreen-btn" id="exitFullscreenBtn" type="button" aria-label="Exit Fullscreen">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+    </svg>
+    <span data-i18n="exitFullscreen">전체 화면 종료</span>
+  </button>
+
+  <div class="container">
+    <header>
+      <a href="#" class="brand" id="brandReset">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>
+          </svg>
+        </div>
+        <span class="brand-name">TIME LEFT</span>
+      </a>
+
+      <div class="header-actions">
+        <button class="btn-ghost" id="openAgesModalBtn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+          </svg>
+          <span data-i18n="allAgesBtn">1~99세 타이머</span>
+        </button>
+
+        <div class="lang-switch" role="group" aria-label="Language Switch">
+          <button class="lang-btn active" data-lang="ko" type="button">한국어</button>
+          <button class="lang-btn" data-lang="en" type="button">English</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="hero">
+      <div class="quote-pill">
+        <span>Time waits for no one · </span>
+        <span data-i18n="quoteSub">시간은 누구도 기다려주지 않습니다</span>
+      </div>
+
+      <h1 data-i18n="heroTitle">당신에게 남은 시간은?</h1>
+      <p class="hero-sub" data-i18n="heroDesc">현재 나이와 목표 수명을 설정하면, 지금 이 순간부터 남은 시간을 실시간으로 보여줍니다.</p>
+
+      <section class="countdown-card" aria-live="off">
+        <div class="countdown-top-meta">
+          <span class="countdown-label">YOUR LIFE COUNTDOWN</span>
+          <span class="precision-badge" id="precisionBadge">나이 기준 근사치</span>
+        </div>
+        <div class="countdown-subtitle" id="countdownSubtitle">100세까지 남은 시간</div>
+
+        <div id="timerActiveArea">
+          <div class="timer-primary">
+            <span class="tp-group"><span id="remYears">49</span><span class="unit" data-i18n="unitYears">년</span></span>
+            <span class="tp-group"><span id="remDays">000</span><span class="unit" data-i18n="unitDays">일</span></span>
+          </div>
+
+          <div class="timer-hms">
+            <div class="hms-block">
+              <span class="hms-val" id="remHours">00</span>
+              <span class="hms-unit" data-i18n="unitHours">시간</span>
+            </div>
+            <span class="hms-colon" aria-hidden="true">:</span>
+            <div class="hms-block">
+              <span class="hms-val" id="remMinutes">00</span>
+              <span class="hms-unit" data-i18n="unitMinutes">분</span>
+            </div>
+            <span class="hms-colon" aria-hidden="true">:</span>
+            <div class="hms-block">
+              <span class="hms-val" id="remSeconds">00</span>
+              <span class="hms-unit" data-i18n="unitSeconds">초</span>
+            </div>
+            <span class="hms-colon hms-dot" aria-hidden="true">.</span>
+            <div class="hms-block ms-block">
+              <span class="hms-val ms-val" id="remMillis">000</span>
+              <span class="hms-unit" data-i18n="unitMillis">밀리초</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="prompt-message" id="needDobMessage">
+          <h3 data-i18n="needDobTitle">생년월일을 입력해주세요</h3>
+          <p data-i18n="needDobDesc">아래 '생년월일 입력'란에서 유효한 날짜를 선택하시면 정밀 카운트다운이 시작됩니다.</p>
+        </div>
+
+        <div class="prompt-message" id="expiredMessage">
+          <h3 data-i18n="expiredTitle">목표하신 시간에 도달하셨습니다</h3>
+          <p data-i18n="expiredDesc">지나온 모든 날들에 경의를 표하며, 오늘의 매 순간이 빛나는 선물이 되기를 바랍니다.</p>
+        </div>
+
+        <div class="immersive-meta">
+          <div>You don't have forever. Make every second count.</div>
+          <div class="wakelock-indicator" id="wakeLockStatus"></div>
+        </div>
+
+        <div class="countdown-actions">
+          <button class="btn-primary" id="fullscreenBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+            </svg>
+            <span data-i18n="fullscreenBtn">전체 화면 보기</span>
+          </button>
+
+          <button class="btn-outline" id="openThemeModalBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+            </svg>
+            <span data-i18n="themeChangeBtn">테마 변경</span>
+          </button>
+
+          <button class="btn-outline" id="shareImageBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span data-i18n="shareImageBtn">이미지 공유</span>
+          </button>
+
+          <button class="btn-outline" id="shareBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+            <span data-i18n="shareBtn">링크 복사</span>
+          </button>
+        </div>
+
+        <div class="display-toolbar">
+          <div class="toolbar-group">
+            <span data-i18n="themeLabel">타이머 테마</span>
+            <div class="theme-switcher-pill">
+              <button class="theme-nav-btn" id="prevThemeBtn" type="button" aria-label="이전 테마">&#9664;</button>
+              <button class="theme-open-btn" id="currentThemeBtn" type="button">미드나잇 네이비 (1/10)</button>
+              <button class="theme-nav-btn" id="nextThemeBtn" type="button" aria-label="다음 테마">&#9654;</button>
+            </div>
+          </div>
+          <div class="toolbar-group">
+            <span data-i18n="sizeLabel">숫자 크기</span>
+            <button class="mini-chip active" data-size-pick="md" type="button" data-i18n="sizeMd">보통</button>
+            <button class="mini-chip" data-size-pick="lg" type="button" data-i18n="sizeLg">크게</button>
+            <button class="mini-chip" data-size-pick="xl" type="button" data-i18n="sizeXl">최대</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Controls -->
+      <section class="controls-panel">
+        <div class="panel-top-row">
+          <div class="mode-tabs" role="tablist">
+            <button class="mode-tab active" data-mode="age" type="button" role="tab" data-i18n="modeSimple">간편 모드 (근사치)</button>
+            <button class="mode-tab" data-mode="dob" type="button" role="tab" data-i18n="modeExact">정확한 모드 (생년월일)</button>
+          </div>
+          <button class="btn-ghost" id="clearLocalDataBtn" type="button" style="font-size: 0.78rem; padding: 6px 12px;">
+            <span data-i18n="clearDataBtn">저장 기록 초기화</span>
+          </button>
+        </div>
+
+        <div class="controls-grid">
+          <!-- Age Mode -->
+          <div class="control-group" id="ageControlGroup">
+            <div class="control-header">
+              <span class="control-title" data-i18n="currentAgeLabel">현재 나이</span>
+              <span class="control-value" id="ageDisplay">50세</span>
+            </div>
+            <div class="age-stepper">
+              <button class="step-btn" id="ageMinusBtn" type="button" aria-label="나이 줄이기">-</button>
+              <input type="range" id="ageSlider" min="1" max="99" value="50" aria-label="나이 슬라이더" />
+              <button class="step-btn" id="agePlusBtn" type="button" aria-label="나이 늘리기">+</button>
+            </div>
+            <div class="quick-chips" id="decadeChips">
+              <button class="chip" data-age="10" type="button">10대</button>
+              <button class="chip" data-age="20" type="button">20대</button>
+              <button class="chip" data-age="30" type="button">30대</button>
+              <button class="chip" data-age="40" type="button">40대</button>
+              <button class="chip active" data-age="50" type="button">50대</button>
+              <button class="chip" data-age="60" type="button">60대</button>
+              <button class="chip" data-age="70" type="button">70대</button>
+              <button class="chip" data-age="80" type="button">80대</button>
+              <button class="chip" data-age="90" type="button">90대</button>
+            </div>
+          </div>
+
+          <!-- DOB Mode -->
+          <div class="control-group" id="dobControlGroup" style="display: none;">
+            <div class="control-header">
+              <label class="control-title" for="dobInput" data-i18n="dobLabel">생년월일 입력</label>
+              <span class="control-value" id="dobAgeBadge" style="font-size: 1.05rem; color: var(--accent);"></span>
+            </div>
+            <div class="dob-wrapper">
+              <input type="date" class="date-input" id="dobInput" min="1900-01-01" />
+              <div class="validation-msg" id="dobValidationMsg"></div>
+              <div class="privacy-note">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:2px;" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                <span data-i18n="privacyNote">생년월일은 URL·공유 링크·서버 로그 어디에도 남지 않으며, 오직 현재 브라우저 내부에서만 계산됩니다.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Target Lifespan -->
+          <div class="control-group">
+            <div class="control-header">
+              <span class="control-title" data-i18n="targetAgeLabel">목표 수명 (가상 기준)</span>
+              <span class="control-value" id="targetDisplay">100세</span>
+            </div>
+            <div class="quick-chips" id="targetChips">
+              <button class="chip" data-target="80" type="button">80세</button>
+              <button class="chip" data-target="90" type="button">90세</button>
+              <button class="chip active" data-target="100" type="button">100세</button>
+              <button class="chip" data-target="110" type="button">110세</button>
+              <button class="chip" data-target="custom" type="button" data-i18n="customBtn">직접 입력</button>
+            </div>
+            <div class="custom-target-row" id="customTargetRow">
+              <input type="number" class="num-input" id="customTargetInput" min="2" max="150" value="100" aria-label="목표 수명 직접 입력" />
+              <span style="color: var(--text-secondary); font-size: 0.9rem;" data-i18n="customTargetUnit">세까지</span>
+            </div>
+            <div class="validation-msg" id="targetValidationMsg"></div>
+            <p class="privacy-note" style="margin-top: 10px;" data-i18n="targetNote">
+              * 목표 수명은 실제 기대수명 예측이 아닌, 시간의 가치를 생각하기 위한 가상 기준입니다.
+            </p>
+          </div>
+        </div>
+
+        <p class="mode-hint" id="modeHint"></p>
+      </section>
+    </main>
+
+    <!-- Life Insights -->
+    <section class="section-block">
+      <div class="section-heading">
+        <h2 data-i18n="insightsTitle">남은 시간의 또 다른 시선</h2>
+        <p data-i18n="insightsDesc">경과한 시간과 앞으로 마주할 소중한 순간들</p>
+      </div>
+
+      <div class="progress-card">
+        <div class="progress-legend">
+          <div class="legend-item">
+            <span class="legend-label"><span class="dot lived"></span> <span data-i18n="livedLabel">지나온 시간</span></span>
+            <span class="legend-val lived" id="lifeProgressPct">50.0000%</span>
+          </div>
+          <div class="legend-item" style="text-align: right;">
+            <span class="legend-label" style="justify-content: flex-end;"><span class="dot left"></span> <span data-i18n="leftLabel">남은 시간</span></span>
+            <span class="legend-val left" id="lifeRemainingPct">50.0000%</span>
+          </div>
+        </div>
+
+        <div class="stacked-bar" aria-label="Life Progress Bar">
+          <div class="bar-lived" id="lifeProgressFill" style="width: 50%;"></div>
+          <div class="bar-remaining"></div>
+        </div>
+
+        <div class="progress-ticks">
+          <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+        </div>
+
+        <div class="progress-sub">
+          <span id="livedDaysText">0일 경과</span>
+          <span id="remainingDaysTotalText">0일 남음</span>
+        </div>
+      </div>
+
+      <div class="insights-grid">
+        <div class="insight-card">
+          <span class="insight-icon" aria-hidden="true">⏳</span>
+          <div class="insight-label" data-i18n="weeksLabel">앞으로 남은 주</div>
+          <div class="insight-val" id="remWeeks">0</div>
+          <div class="insight-desc" data-i18n="weeksDesc">1주일 단위로 바라본 남은 시간</div>
+        </div>
+        <div class="insight-card">
+          <span class="insight-icon" aria-hidden="true">🗓️</span>
+          <div class="insight-label" data-i18n="weekendsLabel">앞으로 남은 주말</div>
+          <div class="insight-val" id="remWeekends">0</div>
+          <div class="insight-desc" id="weekendsDetailDesc">실제 달력 기준</div>
+        </div>
+        <div class="insight-card">
+          <span class="insight-icon" aria-hidden="true">🎂</span>
+          <div class="insight-label" data-i18n="birthdaysLabel">앞으로 남은 생일</div>
+          <div class="insight-val" id="remBirthdays">0</div>
+          <div class="insight-desc" data-i18n="birthdaysDesc">목표 수명까지 맞이할 생일</div>
+        </div>
+        <div class="insight-card">
+          <span class="insight-icon" aria-hidden="true">🌅</span>
+          <div class="insight-label" data-i18n="newYearsLabel">앞으로 남은 설날</div>
+          <div class="insight-val" id="remNewYears">0</div>
+          <div class="insight-desc" id="newYearsDetailDesc">한국 표준시(KST) 설날 기준</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1-99 Ages Directory -->
+    <section class="section-block">
+      <div class="section-heading">
+        <h2 data-i18n="agesSectionTitle">나이별 인생 타이머 (100세 기준)</h2>
+        <p data-i18n="agesSectionDesc">각 나이를 클릭하면 해당 나이의 실시간 타이머 주소로 바로 이동합니다</p>
+      </div>
+
+      <div class="ages-preview-card">
+        <div class="ages-strip" id="highlightAgesStrip"></div>
+        <div style="text-align: center; margin-top: 18px;">
+          <button class="btn-ghost" id="openAgesModalBtn2" type="button" data-i18n="viewAll99Btn">
+            1세 ~ 99세 전체 나이 보기
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="footer-quote">You don't have forever. Make every second count.</div>
+      <div class="footer-quote-sub" data-i18n="footerQuoteKr">영원한 시간은 없습니다. 매 순간을 소중하게.</div>
+      <div class="footer-links">
+        <button class="footer-link" id="openGuideBtn" type="button" data-i18n="footerGuide">계산 기준 안내</button>
+        <button class="footer-link" id="openPrivacyBtn" type="button" data-i18n="footerPrivacy">개인정보 보호 안내</button>
+        <a class="footer-link" href="mailto:honeylife77@gmail.com" data-i18n="footerContact">문의하기</a>
+      </div>
+      <div class="footer-meta">© TIME LEFT Project · Privacy-first client-side life countdown</div>
+    </footer>
+  </div>
+
+  <!-- 10 Timer Themes Modal -->
+  <div class="modal-backdrop" id="themeModal" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="themeModalTitle" data-i18n="modalThemeTitle">타이머 모양 테마 선택 (10종)</h3>
+        <button class="modal-close" data-close="themeModal" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 16px;" data-i18n="modalThemeDesc">
+          원하는 타이머 스타일을 선택하세요. 전체 화면 모드에서도 선택한 테마가 그대로 유지됩니다.
+        </p>
+        <div class="themes-grid" id="themesGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1~99 Ages Modal -->
+  <div class="modal-backdrop" id="agesModal" role="dialog" aria-modal="true" aria-labelledby="agesModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="agesModalTitle" data-i18n="modalAgesTitle">1세 ~ 99세 나이별 타이머</h3>
+        <button class="modal-close" data-close="agesModal" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 16px;" data-i18n="modalAgesDesc">
+          원하는 나이를 선택하면 해당 나이의 고유 주소(URL)로 전환되어 카운트다운이 시작됩니다.
+        </p>
+        <div class="all-ages-grid" id="allAgesGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Share Modal -->
+  <div class="modal-backdrop" id="imageShareModal" role="dialog" aria-modal="true" aria-labelledby="imageModalTitle">
+    <div class="modal medium">
+      <div class="modal-header">
+        <h3 id="imageModalTitle" data-i18n="modalImageTitle">카운트다운 이미지 공유</h3>
+        <button class="modal-close" data-close="imageShareModal" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" style="text-align: center;">
+        <img id="sharePreviewImg" class="share-preview-img" alt="TIME LEFT Share Card" />
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 16px;" data-i18n="modalImagePrivacy">
+          * 개인정보 보호를 위해 생성되는 이미지에는 생년월일이 포함되지 않습니다.
+        </p>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          <button class="btn-primary" id="downloadImageBtn" type="button" data-i18n="downloadImgBtn">이미지 저장 (PNG)</button>
+          <button class="btn-outline" id="nativeShareImgBtn" type="button" style="display: none;" data-i18n="nativeShareBtn">앱으로 공유하기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Guide Modal -->
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal medium">
+      <div class="modal-header">
+        <h3 id="guideModalTitle" data-i18n="footerGuide">계산 기준 안내</h3>
+        <button class="modal-close" data-close="guideModal" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ul class="info-list" id="guideList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Modal -->
+  <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="modal medium">
+      <div class="modal-header">
+        <h3 id="privacyModalTitle" data-i18n="footerPrivacy">개인정보 보호 안내</h3>
+        <button class="modal-close" data-close="privacyModal" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ul class="info-list" id="privacyList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const TIMER_THEMES = [
+        {
+          id: 'midnight',
+          nameKo: '미드나잇 네이비', nameEn: 'Midnight Navy',
+          descKo: '짙은 남색 유리질감과 은은한 블루 글로우', descEn: 'Deep navy glass with soft blue glow',
+          swatchBg: 'linear-gradient(135deg, #091124, #04070f)', swatchBorder: '#3b82f6', swatchText: '#60a5fa',
+          canvas: { bg1: '#142447', bg2: '#091124', bg3: '#04070f', accent: '#60a5fa', text: '#ffffff', sub: '#94a3b8' }
+        },
+        {
+          id: 'oled',
+          nameKo: '퓨어 OLED 블랙', nameEn: 'Pure OLED Black',
+          descKo: '완전한 블랙 배경과 군더더기 없는 순백 숫자', descEn: 'Pure black canvas with crisp white digits',
+          swatchBg: '#000000', swatchBorder: '#475569', swatchText: '#ffffff',
+          canvas: { bg1: '#0a0a0d', bg2: '#030305', bg3: '#000000', accent: '#e2e8f0', text: '#ffffff', sub: '#94a3b8' }
+        },
+        {
+          id: 'flip',
+          nameKo: '클래식 플립 클락', nameEn: 'Classic Flip Clock',
+          descKo: '상하 분할 카드와 입체 음영의 탁상 플립 시계', descEn: 'Split-flap desktop clock card style',
+          swatchBg: 'linear-gradient(180deg, #272d3a 0%, #10141c 50%, #1b202b 100%)', swatchBorder: '#64748b', swatchText: '#f8fafc',
+          canvas: { bg1: '#1d222e', bg2: '#11151d', bg3: '#090b10', accent: '#93c5fd', text: '#ffffff', sub: '#94a3b8' }
+        },
+        {
+          id: 'neon',
+          nameKo: '사이버 네온', nameEn: 'Cyber Neon',
+          descKo: '시안·마젠타 네온 발광 테두리와 강렬한 빛', descEn: 'Glowing cyan & magenta neon light frame',
+          swatchBg: 'linear-gradient(135deg, #11082b, #04020c)', swatchBorder: '#22d3ee', swatchText: '#22d3ee',
+          canvas: { bg1: '#1e0b45', bg2: '#0c0524', bg3: '#04020c', accent: '#22d3ee', text: '#ecfeff', sub: '#f472b6' }
+        },
+        {
+          id: 'retro',
+          nameKo: '레트로 앰버 LED', nameEn: 'Retro Amber LED',
+          descKo: '빈티지 전자시계 감성의 앰버 모노스페이스', descEn: 'Vintage amber digital LED clock look',
+          swatchBg: '#0c0904', swatchBorder: '#f59e0b', swatchText: '#fbbf24',
+          canvas: { bg1: '#241a0a', bg2: '#120d05', bg3: '#090602', accent: '#fbbf24', text: '#fbbf24', sub: '#d97706' }
+        },
+        {
+          id: 'gold',
+          nameKo: '샴페인 골드', nameEn: 'Champagne Gold',
+          descKo: '고급스러운 다크 브라운 & 골드 세리프 워치', descEn: 'Luxury espresso dark & serif gold digits',
+          swatchBg: 'linear-gradient(135deg, #17130d, #090705)', swatchBorder: '#eab308', swatchText: '#fef3c7',
+          canvas: { bg1: '#261e11', bg2: '#120e08', bg3: '#080604', accent: '#eab308', text: '#fef3c7', sub: '#ca8a04' }
+        },
+        {
+          id: 'light',
+          nameKo: '미니멀 화이트', nameEn: 'Minimal Paper Light',
+          descKo: '낮 시간·문서 작업에 편한 맑은 라이트 테마', descEn: 'Clean daylight paper theme with dark ink',
+          swatchBg: 'linear-gradient(135deg, #ffffff, #e2e8f0)', swatchBorder: '#2563eb', swatchText: '#0f172a',
+          canvas: { bg1: '#ffffff', bg2: '#f1f5f9', bg3: '#e2e8f0', accent: '#2563eb', text: '#0f172a', sub: '#475569' }
+        },
+        {
+          id: 'aurora',
+          nameKo: '오로라 바이올렛', nameEn: 'Aurora Violet',
+          descKo: '깊은 보라와 에메랄드빛이 어우러진 몽환적 무드', descEn: 'Mystic violet & emerald aurora gradient',
+          swatchBg: 'linear-gradient(135deg, #2e1065, #064e3b)', swatchBorder: '#c4b5fd', swatchText: '#f5f3ff',
+          canvas: { bg1: '#2b1259', bg2: '#13082b', bg3: '#070312', accent: '#c4b5fd', text: '#f5f3ff', sub: '#6ee7b7' }
+        },
+        {
+          id: 'terminal',
+          nameKo: '터미널 모노', nameEn: 'Terminal Green',
+          descKo: '개발자 콘솔 감성의 각진 점선 & 그린 숫자', descEn: 'Developer console dashed box & green mono',
+          swatchBg: '#030d07', swatchBorder: '#4ade80', swatchText: '#4ade80',
+          canvas: { bg1: '#071f11', bg2: '#04120a', bg3: '#020804', accent: '#4ade80', text: '#4ade80', sub: '#22c55e' }
+        },
+        {
+          id: 'bezel',
+          nameKo: '크로노 베젤', nameEn: 'Chrono Bezel',
+          descKo: '원형 메탈릭 베젤 프레임과 레드 초침 포인트', descEn: 'Metallic round bezel with red seconds accent',
+          swatchBg: 'linear-gradient(135deg, #1e293b, #0b0d12)', swatchBorder: '#f87171', swatchText: '#f8fafc',
+          canvas: { bg1: '#212736', bg2: '#12161f', bg3: '#090b10', accent: '#f87171', text: '#ffffff', sub: '#cbd5e1' }
+        }
+      ];
+
+      const KST_SEOLLAL = {
+        2026: [2, 17], 2027: [2, 7],  2028: [1, 27], 2029: [2, 13], 2030: [2, 3],
+        2031: [1, 23], 2032: [2, 11], 2033: [1, 31], 2034: [2, 19], 2035: [2, 8],
+        2036: [1, 28], 2037: [2, 15], 2038: [2, 4],  2039: [1, 24], 2040: [2, 12],
+        2041: [2, 1],  2042: [1, 22], 2043: [2, 10], 2044: [1, 30], 2045: [2, 17],
+        2046: [2, 6],  2047: [1, 26], 2048: [2, 14], 2049: [2, 2],  2050: [1, 23],
+        2051: [2, 11], 2052: [2, 1],  2053: [2, 19], 2054: [2, 8],  2055: [1, 28],
+        2056: [2, 15], 2057: [2, 4],  2058: [1, 24], 2059: [2, 12], 2060: [2, 2],
+        2061: [1, 22], 2062: [2, 9],  2063: [1, 29], 2064: [2, 17], 2065: [2, 5],
+        2066: [1, 26], 2067: [2, 14], 2068: [2, 3],  2069: [1, 23], 2070: [2, 11],
+        2071: [1, 31], 2072: [2, 19], 2073: [2, 7],  2074: [1, 27], 2075: [2, 15],
+        2076: [2, 5],  2077: [1, 24], 2078: [2, 12], 2079: [2, 2],  2080: [1, 22],
+        2081: [2, 9],  2082: [1, 29], 2083: [2, 17], 2084: [2, 6],  2085: [1, 26],
+        2086: [2, 14], 2087: [2, 3],  2088: [1, 24], 2089: [2, 11], 2090: [1, 30],
+        2091: [2, 18], 2092: [2, 8],  2093: [1, 27], 2094: [2, 15], 2095: [2, 5],
+        2096: [1, 25], 2097: [2, 12], 2098: [2, 1],  2099: [1, 21], 2100: [2, 9]
+      };
+      const KST_OFFSET_MS = 9 * 3600 * 1000;
+      const seollalCache = {};
+
+      const i18n = {
+        ko: {
+          pageTitleFmt: 'TIME LEFT – {age}세 · {target}세까지 남은 시간',
+          pageTitlePrompt: 'TIME LEFT – 생년월일을 입력해주세요',
+          quoteSub: '시간은 누구도 기다려주지 않습니다',
+          heroTitle: '당신에게 남은 시간은?',
+          heroDesc: '현재 나이와 목표 수명을 설정하면, 지금 이 순간부터 남은 시간을 실시간으로 보여줍니다.',
+          allAgesBtn: '1~99세 타이머',
+          badgeApprox: '나이 기준 근사치',
+          badgeExact: '생년월일 정밀 계산',
+          unitYears: '년',
+          unitDays: '일',
+          unitHours: '시간',
+          unitMinutes: '분',
+          unitSeconds: '초',
+          unitMillis: '밀리초',
+          needDobTitle: '생년월일을 입력해주세요',
+          needDobDesc: "아래 '생년월일 입력'란에서 유효한 날짜를 선택하시면 정밀 카운트다운이 시작됩니다.",
+          dobInvalidMsg: '존재하지 않거나 올바르지 않은 생년월일입니다. (1900년 ~ 오늘 사이)',
+          expiredTitle: '목표하신 시간에 도달하셨습니다',
+          expiredDesc: '지나온 모든 날들에 경의를 표하며, 오늘의 매 순간이 빛나는 선물이 되기를 바랍니다.',
+          fullscreenBtn: '전체 화면 보기',
+          exitFullscreen: '전체 화면 종료',
+          themeChangeBtn: '테마 변경',
+          shareImageBtn: '이미지 공유',
+          shareBtn: '링크 복사',
+          themeLabel: '타이머 테마',
+          modalThemeTitle: '타이머 모양 테마 선택 (10종)',
+          modalThemeDesc: '원하는 타이머 스타일을 선택하세요. 전체 화면 모드에서도 선택한 테마가 그대로 유지됩니다.',
+          sizeLabel: '숫자 크기',
+          sizeMd: '보통',
+          sizeLg: '크게',
+          sizeXl: '최대',
+          modeSimple: '간편 모드 (근사치)',
+          modeExact: '정확한 모드 (생년월일)',
+          clearDataBtn: '저장 기록 초기화',
+          currentAgeLabel: '현재 나이',
+          dobLabel: '생년월일 입력',
+          dobUnset: '미입력',
+          privacyNote: '생년월일은 URL·공유 링크·서버 로그 어디에도 남지 않으며, 오직 현재 브라우저 내부에서만 계산됩니다.',
+          targetAgeLabel: '목표 수명 (가상 기준)',
+          customBtn: '직접 입력',
+          customTargetUnit: '세까지',
+          targetValidationFmt: '현재 나이({age}세)보다 높은 목표 수명(최소 {min}세 ~ 150세)을 입력해주세요.',
+          targetAutoAdjustedFmt: '현재 나이에 맞춰 목표 수명이 {target}세로 자동 조정되었습니다.',
+          targetNote: '* 목표 수명은 실제 기대수명 예측이 아닌, 시간의 가치를 생각하기 위한 가상 기준입니다.',
+          simpleModeHint: "* 간편 모드는 선택한 나이 기준(연초 1월 1일)의 근사 카운트다운입니다. 생일·윤년까지 반영한 정확한 계산은 '정확한 모드(생년월일)'를 이용해주세요.",
+          exactModeHint: '* 정확한 모드는 입력하신 생년월일과 목표 생일 자정(00:00)을 기준으로 윤년·월별 일수까지 정밀 계산합니다. (새로고침해도 유지됨)',
+          insightsTitle: '남은 시간의 또 다른 시선',
+          insightsDesc: '경과한 시간과 앞으로 마주할 소중한 순간들',
+          livedLabel: '지나온 시간',
+          leftLabel: '남은 시간',
+          weeksLabel: '앞으로 남은 주',
+          weeksDesc: '1주일 단위로 바라본 남은 시간',
+          weekendsLabel: '앞으로 남은 주말',
+          weekendsDetailFmt: '토 {sat}회 · 일 {sun}회',
+          birthdaysLabel: '앞으로 남은 생일',
+          birthdaysDesc: '목표 수명까지 맞이할 생일',
+          newYearsLabel: '앞으로 남은 설날',
+          newYearsVerifiedDesc: '한국 표준시(KST) 기준',
+          newYearsDangiDesc: '한국 단기력(KST) 기준',
+          newYearsUnavailDesc: '2101년 이후 미지원',
+          unavailableText: '계산 불가',
+          agesSectionTitle: '나이별 인생 타이머 (100세 기준)',
+          agesSectionDesc: '각 나이를 클릭하면 해당 나이의 실시간 타이머 주소로 바로 이동합니다',
+          viewAll99Btn: '1세 ~ 99세 전체 나이 보기',
+          footerQuoteKr: '영원한 시간은 없습니다. 매 순간을 소중하게.',
+          footerGuide: '계산 기준 안내',
+          footerPrivacy: '개인정보 보호 안내',
+          footerContact: '문의하기',
+          modalAgesTitle: '1세 ~ 99세 나이별 타이머',
+          modalAgesDesc: '원하는 나이를 선택하면 해당 나이의 고유 주소(URL)로 전환되어 카운트다운이 시작됩니다.',
+          modalImageTitle: '카운트다운 이미지 공유',
+          modalImagePrivacy: '* 개인정보 보호를 위해 생성되는 이미지에는 생년월일이 포함되지 않습니다.',
+          downloadImgBtn: '이미지 저장 (PNG)',
+          nativeShareBtn: '앱으로 공유하기',
+          toastCopied: '근사 나이 기준 공유 링크가 복사되었습니다. (생년월일 미포함)',
+          toastAgeSet: '{age}세 타이머로 변경되었습니다.',
+          toastThemeSet: '[{name}] 테마가 적용되었습니다.',
+          toastCleared: '저장된 모든 기록과 생년월일이 완전히 초기화되었습니다.',
+          toastImgErr: '이미지 생성 또는 저장 중 오류가 발생했습니다.',
+          toastNoTimerImg: '카운트다운이 표시된 상태에서 이미지를 생성할 수 있습니다.',
+          wakeLockActive: '화면 꺼짐 방지 활성화됨',
+          wakeLockUnsupported: '브라우저 미지원으로 화면 꺼짐 방지가 비활성화되었습니다',
+          ageSuffix: '세',
+          decadeSuffix: '대',
+          subtitleFmt: '{target}세까지 남은 시간',
+          livedFmt: '{days}일 경과',
+          remFmt: '{days}일 남음',
+          weeksValFmt: '약 {weeks}주',
+          timesUnit: '번',
+          yearRemainShort: '약 {n}년',
+          dobAgeFmt: '만 {age}세',
+          guideItems: [
+            ['1. 간편 모드 (근사치) vs 정확한 모드', '간편 모드는 올해 1월 1일 출생을 가정한 근사 카운트다운이며, 정확한 모드는 입력하신 생년월일의 목표 생일 자정(00:00)을 기준으로 연·일·시·분·초·밀리초(1/1000초)까지 정밀 계산합니다.'],
+            ['2. 윤년 및 2월 29일 출생자 기준', '윤년과 월별 일수를 모두 반영합니다. 2월 29일 출생자의 경우 목표 연도가 평년이면 2월 28일 자정을 목표 시점으로 계산합니다.'],
+            ['3. 남은 주말 블록 계산', '실제 달력에서 시작일부터 목표일 전날까지 포함된 고유한 주말(토·일 묶음) 횟수를 계산합니다. 시작일이 일요일이면 해당 일요일도 1개의 남은 주말로 포함합니다.'],
+            ['4. 한국 표준시(KST) 설날 기준', '2026~2100년은 한국 표준시(UTC+9) 기준 검증된 설날 날짜를 사용하며 해외 시간대 접속 시에도 KST 자정으로 일관되게 판정합니다. 2101년 이후가 포함되면 단기력 검증이 가능한 환경에서만 계산합니다.']
+          ],
+          privacyItems: [
+            ['1. 서버 전송 및 URL 노출 없음', '생년월일은 외부 서버로 절대 전송되지 않으며, 브라우저 주소창(URL)이나 공유 링크에도 절대 포함되지 않습니다.'],
+            ['2. 본인 브라우저 내 유지 & 공유 링크 분리', '정확한 모드로 이용 중 새로고침해도 본인 브라우저에서는 설정이 유지되지만, "링크 복사" 시에는 생년월일 없이 계산된 나이만 담긴 공유 링크가 생성됩니다.'],
+            ['3. 완전한 초기화 지원', '"저장 기록 초기화" 버튼을 누르면 로컬 저장소(LocalStorage)의 생년월일 및 설정이 즉시 영구 삭제됩니다.']
+          ]
+        },
+        en: {
+          pageTitleFmt: 'TIME LEFT – Age {age} · Countdown to {target}',
+          pageTitlePrompt: 'TIME LEFT – Enter Your Date of Birth',
+          quoteSub: 'Time waits for no one.',
+          heroTitle: 'How much time do you have left?',
+          heroDesc: 'Set your current age and target lifespan to watch your remaining time count down in real time.',
+          allAgesBtn: 'Ages 1–99',
+          badgeApprox: 'Approximate (By Age)',
+          badgeExact: 'Exact (By Birth Date)',
+          unitYears: 'YRS',
+          unitDays: 'DAYS',
+          unitHours: 'HOURS',
+          unitMinutes: 'MIN',
+          unitSeconds: 'SEC',
+          unitMillis: 'MS',
+          needDobTitle: 'Please enter your date of birth',
+          needDobDesc: 'Select a valid birth date below to start the precision countdown.',
+          dobInvalidMsg: 'Invalid date of birth. Please enter an existing calendar date (1900 to today).',
+          expiredTitle: 'You have reached your target milestone',
+          expiredDesc: 'Honoring every day you have lived. May every moment today be a shining gift.',
+          fullscreenBtn: 'Fullscreen',
+          exitFullscreen: 'Exit Fullscreen',
+          themeChangeBtn: 'Theme',
+          shareImageBtn: 'Share Image',
+          shareBtn: 'Copy Link',
+          themeLabel: 'Theme',
+          modalThemeTitle: 'Choose Timer Theme (10 Styles)',
+          modalThemeDesc: 'Pick a visual timer style. Your chosen theme stays active in Fullscreen Mode too.',
+          sizeLabel: 'Size',
+          sizeMd: 'Normal',
+          sizeLg: 'Large',
+          sizeXl: 'Max',
+          modeSimple: 'Simple (Approx.)',
+          modeExact: 'Exact (Birth Date)',
+          clearDataBtn: 'Clear Data',
+          currentAgeLabel: 'Current Age',
+          dobLabel: 'Date of Birth',
+          dobUnset: 'Not set',
+          privacyNote: 'Your birth date is never included in URLs, shared links, or server logs. All calculations stay strictly inside your browser.',
+          targetAgeLabel: 'Target Lifespan',
+          customBtn: 'Custom',
+          customTargetUnit: 'Years',
+          targetValidationFmt: 'Please enter a target age higher than your current age ({min}–150).',
+          targetAutoAdjustedFmt: 'Target lifespan adjusted to {target} based on your current age.',
+          targetNote: '* Target lifespan is a virtual reference for reflection, not a medical prediction.',
+          simpleModeHint: '* Simple mode gives an approximate countdown based on Jan 1 of the current year. Use Exact mode for birthday & leap-year precision.',
+          exactModeHint: '* Exact mode calculates down to midnight (00:00) on your target birthday, accounting for leap years and exact month lengths.',
+          insightsTitle: 'Another Way to See Your Time',
+          insightsDesc: 'Time lived and precious moments waiting ahead',
+          livedLabel: 'Time Lived',
+          leftLabel: 'Time Remaining',
+          weeksLabel: 'Remaining Weeks',
+          weeksDesc: 'Measured in 7-day weeks',
+          weekendsLabel: 'Remaining Weekends',
+          weekendsDetailFmt: 'Sat {sat} · Sun {sun}',
+          birthdaysLabel: 'Remaining Birthdays',
+          birthdaysDesc: 'Birthdays until target age',
+          newYearsLabel: 'Remaining New Years',
+          newYearsVerifiedDesc: 'Solar Jan 1 calendar dates',
+          newYearsDangiDesc: 'Solar Jan 1 calendar dates',
+          newYearsUnavailDesc: 'Solar Jan 1 calendar dates',
+          unavailableText: 'N/A',
+          agesSectionTitle: 'Timers by Age (To Age 100)',
+          agesSectionDesc: 'Click any age to open its dedicated real-time countdown URL',
+          viewAll99Btn: 'View All Ages 1 – 99',
+          footerQuoteKr: "You don't have forever. Make every second count.",
+          footerGuide: 'Calculation Guide',
+          footerPrivacy: 'Privacy Policy',
+          footerContact: 'Contact',
+          modalAgesTitle: 'Timers for Ages 1 to 99',
+          modalAgesDesc: 'Select an age to switch directly to its unique URL and real-time countdown.',
+          modalImageTitle: 'Share Countdown Image',
+          modalImagePrivacy: '* For your privacy, your birth date is never rendered on the generated image.',
+          downloadImgBtn: 'Save Image (PNG)',
+          nativeShareBtn: 'Share via App',
+          toastCopied: 'Approximate age link copied (birth date excluded for privacy).',
+          toastAgeSet: 'Switched to Age {age} timer.',
+          toastThemeSet: 'Applied theme: {name}',
+          toastCleared: 'All saved preferences and birth date data have been wiped.',
+          toastImgErr: 'Could not generate or save the image.',
+          toastNoTimerImg: 'Please start a valid countdown before generating an image.',
+          wakeLockActive: 'Screen Wake Lock Active',
+          wakeLockUnsupported: 'Screen Wake Lock unavailable on this browser',
+          ageSuffix: ' yrs',
+          decadeSuffix: 's',
+          subtitleFmt: 'Time left until age {target}',
+          livedFmt: '{days} days lived',
+          remFmt: '{days} days left',
+          weeksValFmt: '~{weeks} wks',
+          timesUnit: '',
+          yearRemainShort: '~{n} yrs',
+          dobAgeFmt: 'Age {age}',
+          guideItems: [
+            ['1. Simple vs. Exact Mode', 'Simple mode estimates remaining time from Jan 1 based on selected age. Exact mode calculates down to midnight (00:00) on your target birthday, including milliseconds.'],
+            ['2. Leap Years & Feb 29 Birthdays', 'Accounts for leap years and varying month lengths. For Feb 29 births, non-leap target years resolve to Feb 28.'],
+            ['3. Calendar Weekend Blocks', 'Counts distinct weekend blocks (Sat/Sun pairs, plus a leading Sunday if starting on Sunday) rather than dividing days by 7.'],
+            ['4. New Year Calculation', 'English mode counts upcoming Jan 1 New Year dates accurately across all target years.']
+          ],
+          privacyItems: [
+            ['1. Zero Server Transmission & Clean URLs', 'Your birth date is never sent to any server and never placed in URLs or shared links.'],
+            ['2. Refresh Persistence vs. Link Sharing', 'Your exact birth date stays locally in your browser across refreshes, while "Copy Link" shares only your calculated approximate age.'],
+            ['3. Full Data Wipe', 'Clicking "Clear Data" permanently removes your birth date and preferences from browser storage immediately.']
+          ]
+        }
+      };
+
+      const STORAGE_KEY = 'timeleft_state_v2';
+
+      const state = {
+        lang: 'ko',
+        mode: 'age',
+        age: 50,
+        dob: '',
+        targetAge: 100,
+        isCustomTarget: false,
+        theme: 'midnight',
+        size: 'md'
+      };
+
+      let wakeLockSentinel = null;
+      let lastShareBlob = null;
+      let lastPreviewObjectUrl = null;
+      let lastRenderedSecond = -1;
+      let forceFullTick = true;
+
+      const el = {
+        precisionBadge: document.getElementById('precisionBadge'),
+        remYears: document.getElementById('remYears'),
+        remDays: document.getElementById('remDays'),
+        remHours: document.getElementById('remHours'),
+        remMinutes: document.getElementById('remMinutes'),
+        remSeconds: document.getElementById('remSeconds'),
+        remMillis: document.getElementById('remMillis'),
+        timerActiveArea: document.getElementById('timerActiveArea'),
+        needDobMessage: document.getElementById('needDobMessage'),
+        expiredMessage: document.getElementById('expiredMessage'),
+        countdownSubtitle: document.getElementById('countdownSubtitle'),
+        currentThemeBtn: document.getElementById('currentThemeBtn'),
+        themesGrid: document.getElementById('themesGrid'),
+        themeModal: document.getElementById('themeModal'),
+        ageSlider: document.getElementById('ageSlider'),
+        ageDisplay: document.getElementById('ageDisplay'),
+        ageMinusBtn: document.getElementById('ageMinusBtn'),
+        agePlusBtn: document.getElementById('agePlusBtn'),
+        dobInput: document.getElementById('dobInput'),
+        dobValidationMsg: document.getElementById('dobValidationMsg'),
+        dobAgeBadge: document.getElementById('dobAgeBadge'),
+        ageControlGroup: document.getElementById('ageControlGroup'),
+        dobControlGroup: document.getElementById('dobControlGroup'),
+        targetDisplay: document.getElementById('targetDisplay'),
+        customTargetRow: document.getElementById('customTargetRow'),
+        customTargetInput: document.getElementById('customTargetInput'),
+        targetValidationMsg: document.getElementById('targetValidationMsg'),
+        modeHint: document.getElementById('modeHint'),
+        lifeProgressPct: document.getElementById('lifeProgressPct'),
+        lifeRemainingPct: document.getElementById('lifeRemainingPct'),
+        lifeProgressFill: document.getElementById('lifeProgressFill'),
+        livedDaysText: document.getElementById('livedDaysText'),
+        remainingDaysTotalText: document.getElementById('remainingDaysTotalText'),
+        remWeeks: document.getElementById('remWeeks'),
+        remWeekends: document.getElementById('remWeekends'),
+        weekendsDetailDesc: document.getElementById('weekendsDetailDesc'),
+        remBirthdays: document.getElementById('remBirthdays'),
+        remNewYears: document.getElementById('remNewYears'),
+        newYearsDetailDesc: document.getElementById('newYearsDetailDesc'),
+        highlightAgesStrip: document.getElementById('highlightAgesStrip'),
+        allAgesGrid: document.getElementById('allAgesGrid'),
+        agesModal: document.getElementById('agesModal'),
+        imageShareModal: document.getElementById('imageShareModal'),
+        sharePreviewImg: document.getElementById('sharePreviewImg'),
+        nativeShareImgBtn: document.getElementById('nativeShareImgBtn'),
+        guideModal: document.getElementById('guideModal'),
+        privacyModal: document.getElementById('privacyModal'),
+        guideList: document.getElementById('guideList'),
+        privacyList: document.getElementById('privacyList'),
+        wakeLockStatus: document.getElementById('wakeLockStatus'),
+        toast: document.getElementById('toast')
+      };
+
+      // --- Date & Calendar Helpers ---
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function pad3(n) { return String(n).padStart(3, '0'); }
+      function formatNumber(n) { return n.toLocaleString(state.lang === 'ko' ? 'ko-KR' : 'en-US'); }
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.toast.classList.remove('show'), 2800);
+      }
+
+      function createSafeDate(year, month, day, hour = 0, min = 0, sec = 0, ms = 0) {
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        return new Date(year, month, Math.min(day, lastDay), hour, min, sec, ms);
+      }
+
+      function addYearsSafe(date, years) {
+        return createSafeDate(
+          date.getFullYear() + years,
+          date.getMonth(),
+          date.getDate(),
+          date.getHours(),
+          date.getMinutes(),
+          date.getSeconds(),
+          date.getMilliseconds()
+        );
+      }
+
+      function parseLocalDate(yyyyMmDd, referenceNow) {
+        if (!yyyyMmDd || !/^\d{4}-\d{2}-\d{2}$/.test(yyyyMmDd)) return null;
+        const [y, m, day] = yyyyMmDd.split('-').map(Number);
+        if (y < 1900 || m < 1 || m > 12 || day < 1 || day > 31) return null;
+
+        const d = new Date(y, m - 1, day, 0, 0, 0, 0);
+        if (d.getFullYear() !== y || d.getMonth() !== m - 1 || d.getDate() !== day) {
+          return null;
+        }
+        if (referenceNow && d > referenceNow) return null;
+        return d;
+      }
+
+      function getExactAge(birthDate, now) {
+        let age = now.getFullYear() - birthDate.getFullYear();
+        const birthdayThisYear = createSafeDate(now.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+        if (now < birthdayThisYear) age--;
+        return Math.max(0, age);
+      }
+
+      function getActiveAge(now) {
+        if (state.mode === 'dob') {
+          const b = parseLocalDate(state.dob, now);
+          if (b) return getExactAge(b, now);
+          return null;
+        }
+        return state.age;
+      }
+
+      function getBirthAndTargetDates(now) {
+        let birthDate = null;
+        if (state.mode === 'dob') {
+          const parsed = parseLocalDate(state.dob, now);
+          if (!parsed) return { birthDate: null, targetDate: null };
+          birthDate = parsed;
+        } else {
+          birthDate = new Date(now.getFullYear() - state.age, 0, 1, 0, 0, 0, 0);
+        }
+
+        const targetYear = birthDate.getFullYear() + state.targetAge;
+        const targetDate = createSafeDate(targetYear, birthDate.getMonth(), birthDate.getDate());
+        return { birthDate, targetDate };
+      }
+
+      function countWeekdayRangeUtc(startUtcMs, endUtcInclusiveMs, targetDow) {
+        if (endUtcInclusiveMs < startUtcMs) return 0;
+        const totalDays = Math.floor((endUtcInclusiveMs - startUtcMs) / 86400000) + 1;
+        const fullWeeks = Math.floor(totalDays / 7);
+        const rem = totalDays % 7;
+        const startDow = new Date(startUtcMs).getUTCDay();
+
+        let extra = 0;
+        for (let i = 0; i < rem; i++) {
+          if ((startDow + i) % 7 === targetDow) extra++;
+        }
+        return fullWeeks + extra;
+      }
+
+      function makeKstMidnightDate(year, month1Based, day) {
+        return new Date(Date.UTC(year, month1Based - 1, day, 0, 0, 0, 0) - KST_OFFSET_MS);
+      }
+
+      let dangiVerified = null;
+      function isDangiVerified() {
+        if (dangiVerified !== null) return dangiVerified;
+        try {
+          const fmt = new Intl.DateTimeFormat('en-u-ca-dangi', {
+            timeZone: 'Asia/Seoul',
+            month: 'numeric',
+            day: 'numeric'
+          });
+          const checks = [
+            [Date.UTC(2027, 1, 7, 3, 0, 0), 1, 1],
+            [Date.UTC(2061, 0, 22, 3, 0, 0), 1, 1],
+            [Date.UTC(2089, 1, 11, 3, 0, 0), 1, 1]
+          ];
+          dangiVerified = checks.every(([utcMs, em, ed]) => {
+            const parts = fmt.formatToParts(new Date(utcMs));
+            const m = Number(parts.find((p) => p.type === 'month')?.value);
+            const d = Number(parts.find((p) => p.type === 'day')?.value);
+            return m === em && d === ed;
+          });
+        } catch (e) {
+          dangiVerified = false;
+        }
+        return dangiVerified;
+      }
+
+      function getSeollalInfo(year) {
+        if (seollalCache[year]) return seollalCache[year];
+
+        if (KST_SEOLLAL[year]) {
+          const [m, d] = KST_SEOLLAL[year];
+          seollalCache[year] = { date: makeKstMidnightDate(year, m, d), source: 'kst' };
+          return seollalCache[year];
+        }
+
+        if (isDangiVerified()) {
+          try {
+            const fmt = new Intl.DateTimeFormat('en-u-ca-dangi', {
+              timeZone: 'Asia/Seoul',
+              month: 'numeric',
+              day: 'numeric'
+            });
+            for (let offset = 19; offset <= 52; offset++) {
+              const candidateUtc = Date.UTC(year, 0, offset, 3, 0, 0);
+              const parts = fmt.formatToParts(new Date(candidateUtc));
+              const m = Number(parts.find((p) => p.type === 'month')?.value);
+              const d = Number(parts.find((p) => p.type === 'day')?.value);
+              if (m === 1 && d === 1) {
+                const kstDate = new Date(candidateUtc);
+                seollalCache[year] = {
+                  date: makeKstMidnightDate(kstDate.getUTCFullYear(), kstDate.getUTCMonth() + 1, kstDate.getUTCDate()),
+                  source: 'dangi'
+                };
+                return seollalCache[year];
+              }
+            }
+          } catch (e) {}
+        }
+
+        seollalCache[year] = { date: null, source: 'unavailable' };
+        return seollalCache[year];
+      }
+
+      // --- URL & Storage Separation ---
+      function updateAddressBar() {
+        const params = new URLSearchParams();
+        if (state.mode === 'age') {
+          params.set('age', state.age);
+        } else {
+          params.set('mode', 'exact');
+        }
+        params.set('target', state.targetAge);
+        params.set('lang', state.lang);
+
+        const newUrl = window.location.pathname + '?' + params.toString();
+        try { window.history.replaceState({}, '', newUrl); } catch (e) {}
+      }
+
+      function saveToStorage() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function syncURLAndStorage() {
+        updateAddressBar();
+        saveToStorage();
+      }
+
+      function buildShareUrl() {
+        const now = new Date();
+        let shareAge = state.age;
+        const active = getActiveAge(now);
+        if (active !== null) shareAge = Math.min(99, Math.max(1, active));
+
+        const params = new URLSearchParams();
+        params.set('age', shareAge);
+        params.set('target', state.targetAge);
+        params.set('lang', state.lang);
+        return window.location.origin + window.location.pathname + '?' + params.toString();
+      }
+
+      function loadInitialState() {
+        const params = new URLSearchParams(window.location.search);
+        const hasAgeParam = params.has('age');
+        const isExactModeUrl = params.get('mode') === 'exact';
+        const now = new Date();
+
+        if (params.has('lang')) {
+          const l = params.get('lang');
+          if (l === 'ko' || l === 'en') state.lang = l;
+        }
+
+        if (isExactModeUrl) {
+          state.mode = 'dob';
+        } else if (hasAgeParam) {
+          const a = parseInt(params.get('age'), 10);
+          if (!isNaN(a) && a >= 1 && a <= 99) {
+            state.age = a;
+            state.mode = 'age';
+          }
+        }
+
+        if (params.has('target')) {
+          const t = parseInt(params.get('target'), 10);
+          if (!isNaN(t) && t >= 2 && t <= 150) {
+            state.targetAge = t;
+            state.isCustomTarget = ![80, 90, 100, 110].includes(t);
+          }
+        }
+
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (!params.has('lang') && (parsed.lang === 'ko' || parsed.lang === 'en')) {
+              state.lang = parsed.lang;
+            }
+            if (!hasAgeParam && !isExactModeUrl) {
+              if (parsed.mode === 'dob' || parsed.mode === 'age') state.mode = parsed.mode;
+            }
+            if (!hasAgeParam && parsed.age >= 1 && parsed.age <= 99) {
+              state.age = parsed.age;
+            }
+            if (parsed.dob && parseLocalDate(parsed.dob, now)) {
+              state.dob = parsed.dob;
+            }
+            if (!params.has('target') && parsed.targetAge >= 2 && parsed.targetAge <= 150) {
+              state.targetAge = parsed.targetAge;
+              state.isCustomTarget = ![80, 90, 100, 110].includes(state.targetAge);
+            }
+            if (TIMER_THEMES.some((t) => t.id === parsed.theme)) {
+              state.theme = parsed.theme;
+            }
+            if (['md', 'lg', 'xl'].includes(parsed.size)) state.size = parsed.size;
+          }
+        } catch (e) {}
+
+        el.dobInput.max = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+        applyAppearance();
+      }
+
+      function getCurrentThemeObj() {
+        return TIMER_THEMES.find((t) => t.id === state.theme) || TIMER_THEMES[0];
+      }
+
+      function applyAppearance() {
+        document.body.setAttribute('data-theme', state.theme);
+        document.body.setAttribute('data-size', state.size);
+
+        const idx = TIMER_THEMES.findIndex((t) => t.id === state.theme);
+        const themeObj = TIMER_THEMES[idx >= 0 ? idx : 0];
+        const themeName = state.lang === 'ko' ? themeObj.nameKo : themeObj.nameEn;
+        el.currentThemeBtn.textContent = `${themeName} (${(idx >= 0 ? idx : 0) + 1}/${TIMER_THEMES.length})`;
+
+        document.querySelectorAll('[data-size-pick]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.sizePick === state.size);
+        });
+
+        renderThemesGrid();
+      }
+
+      function renderThemesGrid() {
+        el.themesGrid.innerHTML = TIMER_THEMES.map((t, i) => {
+          const name = state.lang === 'ko' ? t.nameKo : t.nameEn;
+          const desc = state.lang === 'ko' ? t.descKo : t.descEn;
+          const activeClass = t.id === state.theme ? 'active' : '';
+          return `
+            <button class="theme-card ${activeClass}" data-pick-theme="${t.id}" type="button">
+              <div class="theme-swatch" style="background: ${t.swatchBg}; border: 2px solid ${t.swatchBorder}; color: ${t.swatchText};">
+                ${pad2(i + 1)}
+              </div>
+              <div class="theme-info">
+                <strong>${name}</strong>
+                <span>${desc}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function setTheme(themeId, notify = true) {
+        const found = TIMER_THEMES.find((t) => t.id === themeId);
+        if (!found) return;
+        state.theme = found.id;
+        applyAppearance();
+        saveToStorage();
+        if (notify) {
+          const name = state.lang === 'ko' ? found.nameKo : found.nameEn;
+          showToast(i18n[state.lang].toastThemeSet.replace('{name}', name));
+        }
+      }
+
+      function cycleTheme(step) {
+        const idx = TIMER_THEMES.findIndex((t) => t.id === state.theme);
+        const nextIdx = (idx + step + TIMER_THEMES.length) % TIMER_THEMES.length;
+        setTheme(TIMER_THEMES[nextIdx].id, true);
+      }
+
+      // --- Target Validation ---
+      function enforceValidTarget(showNotice) {
+        const activeAge = getActiveAge(new Date());
+        if (activeAge === null) return;
+        const minTarget = activeAge + 1;
+        if (state.targetAge <= activeAge) {
+          const suggested = Math.min(150, Math.max(minTarget, activeAge + 10));
+          state.targetAge = suggested;
+          state.isCustomTarget = ![80, 90, 100, 110].includes(suggested);
+          if (showNotice) {
+            showToast(i18n[state.lang].targetAutoAdjustedFmt.replace('{target}', suggested));
+          }
+        }
+      }
+
+      function updateTargetButtonStates() {
+        const activeAge = getActiveAge(new Date());
+        const minTarget = activeAge !== null ? activeAge + 1 : 2;
+        el.customTargetInput.min = minTarget;
+
+        document.querySelectorAll('#targetChips .chip').forEach((chip) => {
+          const t = chip.dataset.target;
+          if (t !== 'custom') {
+            chip.disabled = activeAge !== null && Number(t) <= activeAge;
+          }
+        });
+      }
+
+      // --- Language & UI Sync ---
+      function applyLanguage() {
+        const dict = i18n[state.lang];
+        document.documentElement.lang = state.lang;
+
+        document.querySelectorAll('[data-i18n]').forEach((node) => {
+          const key = node.getAttribute('data-i18n');
+          if (dict[key] !== undefined) node.textContent = dict[key];
+        });
+
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.lang === state.lang);
+        });
+
+        el.ageDisplay.textContent = state.age + dict.ageSuffix;
+        el.targetDisplay.textContent = state.targetAge + dict.ageSuffix;
+        el.countdownSubtitle.textContent = dict.subtitleFmt.replace('{target}', state.targetAge);
+        el.modeHint.textContent = state.mode === 'age' ? dict.simpleModeHint : dict.exactModeHint;
+
+        el.precisionBadge.textContent = state.mode === 'dob' ? dict.badgeExact : dict.badgeApprox;
+        el.precisionBadge.classList.toggle('exact', state.mode === 'dob');
+
+        document.querySelectorAll('#decadeChips .chip').forEach((chip) => {
+          chip.textContent = chip.dataset.age + dict.decadeSuffix;
+        });
+
+        document.querySelectorAll('#targetChips .chip').forEach((chip) => {
+          if (chip.dataset.target !== 'custom') chip.textContent = chip.dataset.target + dict.ageSuffix;
+        });
+
+        el.guideList.innerHTML = dict.guideItems.map(([t, d]) => `<li><strong>${t}</strong>${d}</li>`).join('');
+        el.privacyList.innerHTML = dict.privacyItems.map(([t, d]) => `<li><strong>${t}</strong>${d}</li>`).join('');
+
+        applyAppearance();
+        renderAgesDirectory();
+        forceFullTick = true;
+        updateCountdownFrame();
+      }
+
+      function syncControlsUI() {
+        document.querySelectorAll('.mode-tab').forEach((tab) => {
+          tab.classList.toggle('active', tab.dataset.mode === state.mode);
+        });
+
+        el.ageControlGroup.style.display = state.mode === 'age' ? 'block' : 'none';
+        el.dobControlGroup.style.display = state.mode === 'dob' ? 'block' : 'none';
+
+        el.ageSlider.value = state.age;
+        el.dobInput.value = state.dob;
+        el.dobValidationMsg.classList.remove('visible');
+
+        const currentDecade = Math.floor(state.age / 10) * 10;
+        document.querySelectorAll('#decadeChips .chip').forEach((chip) => {
+          chip.classList.toggle('active', Number(chip.dataset.age) === currentDecade);
+        });
+
+        document.querySelectorAll('#targetChips .chip').forEach((chip) => {
+          if (state.isCustomTarget) chip.classList.toggle('active', chip.dataset.target === 'custom');
+          else chip.classList.toggle('active', Number(chip.dataset.target) === state.targetAge);
+        });
+
+        el.customTargetRow.classList.toggle('visible', state.isCustomTarget);
+        el.customTargetInput.value = state.targetAge;
+        el.targetValidationMsg.classList.remove('visible');
+
+        updateTargetButtonStates();
+        applyLanguage();
+      }
+
+      function renderAgesDirectory() {
+        const dict = i18n[state.lang];
+        const highlights = [10, 20, 30, 40, 50, 60, 70, 80, 90, 99];
+
+        el.highlightAgesStrip.innerHTML = highlights.map((a) => {
+          const rem = Math.max(0, 100 - a);
+          const activeClass = state.mode === 'age' && state.age === a ? 'active' : '';
+          return `
+            <button class="age-link-btn ${activeClass}" data-pick-age="${a}" type="button">
+              <strong>${a}${dict.ageSuffix}</strong>
+              <span>${dict.yearRemainShort.replace('{n}', rem)}</span>
+            </button>
+          `;
+        }).join('');
+
+        let allHtml = '';
+        for (let a = 1; a <= 99; a++) {
+          const activeClass = state.mode === 'age' && state.age === a ? 'active' : '';
+          allHtml += `<button class="all-age-item ${activeClass}" data-pick-age="${a}" type="button">${a}${dict.ageSuffix}</button>`;
+        }
+        el.allAgesGrid.innerHTML = allHtml;
+      }
+
+      // --- 60fps Animation Frame & Per-Second Heavy Calculation ---
+      function updateCountdownFrame() {
+        const now = new Date();
+        const dict = i18n[state.lang];
+        const { birthDate, targetDate } = getBirthAndTargetDates(now);
+
+        if (!birthDate || !targetDate) {
+          if (forceFullTick) {
+            forceFullTick = false;
+            if (state.mode === 'dob') el.dobAgeBadge.textContent = dict.dobUnset;
+            document.title = dict.pageTitlePrompt;
+            el.timerActiveArea.style.display = 'none';
+            el.expiredMessage.style.display = 'none';
+            el.needDobMessage.style.display = 'block';
+            el.lifeProgressPct.textContent = '0.0000%';
+            el.lifeRemainingPct.textContent = '100.0000%';
+            el.lifeProgressFill.style.width = '0%';
+            el.livedDaysText.textContent = dict.livedFmt.replace('{days}', 0);
+            el.remainingDaysTotalText.textContent = dict.remFmt.replace('{days}', 0);
+            el.remWeeks.textContent = '-';
+            el.remWeekends.textContent = '-';
+            el.weekendsDetailDesc.textContent = '-';
+            el.remBirthdays.textContent = '-';
+            el.remNewYears.textContent = '-';
+          }
+          return;
+        }
+
+        const remainingMs = targetDate.getTime() - now.getTime();
+        if (remainingMs <= 0) {
+          if (forceFullTick || lastRenderedSecond !== -2) {
+            forceFullTick = false;
+            lastRenderedSecond = -2;
+            const displayAge = state.mode === 'dob' ? getExactAge(birthDate, now) : state.age;
+            if (state.mode === 'dob') el.dobAgeBadge.textContent = dict.dobAgeFmt.replace('{age}', displayAge);
+            document.title = dict.pageTitleFmt.replace('{age}', displayAge).replace('{target}', state.targetAge);
+            el.needDobMessage.style.display = 'none';
+            el.timerActiveArea.style.display = 'none';
+            el.expiredMessage.style.display = 'block';
+            el.lifeProgressPct.textContent = '100.0000%';
+            el.lifeRemainingPct.textContent = '0.0000%';
+            el.lifeProgressFill.style.width = '100%';
+            el.remWeeks.textContent = '0';
+            el.remWeekends.textContent = '0' + dict.timesUnit;
+            el.weekendsDetailDesc.textContent = dict.weekendsDetailFmt.replace('{sat}', 0).replace('{sun}', 0);
+            el.remBirthdays.textContent = '0' + dict.timesUnit;
+            el.remNewYears.textContent = '0' + dict.timesUnit;
+          }
+          return;
+        }
+
+        let years = targetDate.getFullYear() - now.getFullYear();
+        let anchor = addYearsSafe(now, years);
+        if (anchor > targetDate) {
+          years--;
+          anchor = addYearsSafe(now, years);
+        }
+
+        const diffMs = targetDate.getTime() - anchor.getTime();
+        const millis = diffMs % 1000;
+        el.remMillis.textContent = pad3(millis);
+
+        const totalLifeMs = targetDate.getTime() - birthDate.getTime();
+        const elapsedMs = now.getTime() - birthDate.getTime();
+        const progress = totalLifeMs > 0 ? Math.min(100, Math.max(0, (elapsedMs / totalLifeMs) * 100)) : 100;
+        const leftPct = Math.max(0, 100 - progress);
+        el.lifeProgressPct.textContent = progress.toFixed(4) + '%';
+        el.lifeRemainingPct.textContent = leftPct.toFixed(4) + '%';
+
+        const currentSecond = Math.floor(now.getTime() / 1000);
+        if (forceFullTick || currentSecond !== lastRenderedSecond) {
+          forceFullTick = false;
+          lastRenderedSecond = currentSecond;
+
+          el.needDobMessage.style.display = 'none';
+          el.expiredMessage.style.display = 'none';
+          el.timerActiveArea.style.display = 'block';
+
+          const displayAge = state.mode === 'dob' ? getExactAge(birthDate, now) : state.age;
+          if (state.mode === 'dob') {
+            el.dobAgeBadge.textContent = dict.dobAgeFmt.replace('{age}', displayAge);
+          }
+          document.title = dict.pageTitleFmt.replace('{age}', displayAge).replace('{target}', state.targetAge);
+
+          el.lifeProgressFill.style.width = progress.toFixed(2) + '%';
+          const livedDays = Math.max(0, Math.floor(elapsedMs / 86400000));
+          const totalRemDays = Math.max(0, Math.ceil(remainingMs / 86400000));
+          el.livedDaysText.textContent = dict.livedFmt.replace('{days}', formatNumber(livedDays));
+          el.remainingDaysTotalText.textContent = dict.remFmt.replace('{days}', formatNumber(totalRemDays));
+
+          const totalSecs = Math.floor(diffMs / 1000);
+          const days = Math.floor(totalSecs / 86400);
+          const hours = Math.floor((totalSecs % 86400) / 3600);
+          const minutes = Math.floor((totalSecs % 3600) / 60);
+          const seconds = totalSecs % 60;
+
+          el.remYears.textContent = years;
+          el.remDays.textContent = days;
+          el.remHours.textContent = pad2(hours);
+          el.remMinutes.textContent = pad2(minutes);
+          el.remSeconds.textContent = pad2(seconds);
+
+          const remWeeks = Math.floor(totalRemDays / 7);
+          el.remWeeks.textContent = dict.weeksValFmt.replace('{weeks}', formatNumber(remWeeks));
+
+          const startUtcMs = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+          const endUtcInclusiveMs = Date.UTC(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate()) - 86400000;
+          const satCount = countWeekdayRangeUtc(startUtcMs, endUtcInclusiveMs, 6);
+          const sunCount = countWeekdayRangeUtc(startUtcMs, endUtcInclusiveMs, 0);
+          const startsOnSunday = new Date(startUtcMs).getUTCDay() === 0 && endUtcInclusiveMs >= startUtcMs;
+          const weekendBlocks = satCount + (startsOnSunday ? 1 : 0);
+
+          el.remWeekends.textContent = formatNumber(weekendBlocks) + dict.timesUnit;
+          el.weekendsDetailDesc.textContent = dict.weekendsDetailFmt
+            .replace('{sat}', formatNumber(satCount))
+            .replace('{sun}', formatNumber(sunCount));
+
+          const bdayThisYear = createSafeDate(now.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+          const firstBdayYear = bdayThisYear > now ? now.getFullYear() : now.getFullYear() + 1;
+          const remBirthdays = Math.max(0, targetDate.getFullYear() - firstBdayYear + 1);
+          el.remBirthdays.textContent = formatNumber(remBirthdays) + dict.timesUnit;
+
+          if (state.lang === 'ko') {
+            let remSeollal = 0;
+            let usedDangi = false;
+            let unavailable = false;
+
+            const targetTimeMs = targetDate.getTime();
+            const nowTimeMs = now.getTime();
+
+            for (let y = now.getFullYear(); y <= targetDate.getFullYear() + 1; y++) {
+              const info = getSeollalInfo(y);
+              if (info.source === 'unavailable' || !info.date) {
+                if (y <= targetDate.getFullYear()) {
+                  unavailable = true;
+                  break;
+                }
+                continue;
+              }
+              const seollalMs = info.date.getTime();
+              if (seollalMs > nowTimeMs && seollalMs <= targetTimeMs) {
+                if (info.source === 'dangi') usedDangi = true;
+                remSeollal++;
+              }
+            }
+
+            if (unavailable) {
+              el.remNewYears.textContent = dict.unavailableText;
+              el.newYearsDetailDesc.textContent = dict.newYearsUnavailDesc;
+            } else {
+              el.remNewYears.textContent = formatNumber(remSeollal) + dict.timesUnit;
+              el.newYearsDetailDesc.textContent = usedDangi ? dict.newYearsDangiDesc : dict.newYearsVerifiedDesc;
+            }
+          } else {
+            let remNY = 0;
+            for (let y = now.getFullYear() + 1; y <= targetDate.getFullYear(); y++) {
+              const ny = new Date(y, 0, 1, 0, 0, 0, 0);
+              if (ny > now && ny <= targetDate) remNY++;
+            }
+            el.remNewYears.textContent = formatNumber(remNY) + dict.timesUnit;
+            el.newYearsDetailDesc.textContent = dict.newYearsVerifiedDesc;
+          }
+        }
+      }
+
+      function startAnimationLoop() {
+        function tick() {
+          updateCountdownFrame();
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // --- Theme-Aware Canvas Image Card Generator ---
+      function generateShareCard() {
+        if (el.timerActiveArea.style.display === 'none') {
+          showToast(i18n[state.lang].toastNoTimerImg);
+          return;
+        }
+
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 1200;
+          canvas.height = 630;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('Canvas context unavailable');
+
+          const dict = i18n[state.lang];
+          const pal = getCurrentThemeObj().canvas;
+
+          const grad = ctx.createRadialGradient(600, 120, 40, 600, 315, 760);
+          grad.addColorStop(0, pal.bg1);
+          grad.addColorStop(0.55, pal.bg2);
+          grad.addColorStop(1, pal.bg3);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 1200, 630);
+
+          ctx.strokeStyle = pal.accent;
+          ctx.globalAlpha = 0.35;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(36, 36, 1128, 558);
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = pal.accent;
+          ctx.font = '700 22px Pretendard, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('TIME LEFT  ·  YOUR LIFE COUNTDOWN', 600, 102);
+
+          ctx.fillStyle = pal.sub;
+          ctx.font = '500 28px Pretendard, sans-serif';
+          ctx.fillText(el.countdownSubtitle.textContent, 600, 152);
+
+          const yText = `${el.remYears.textContent}${dict.unitYears}  ${el.remDays.textContent}${dict.unitDays}`;
+          ctx.fillStyle = pal.text;
+          ctx.font = '800 84px Pretendard, sans-serif';
+          ctx.fillText(yText, 600, 275);
+
+          const hmsText = `${el.remHours.textContent} : ${el.remMinutes.textContent} : ${el.remSeconds.textContent}.${el.remMillis.textContent}`;
+          ctx.fillStyle = pal.sub;
+          ctx.font = '700 44px Pretendard, sans-serif';
+          ctx.fillText(hmsText, 600, 350);
+
+          const barX = 240, barY = 415, barW = 720, barH = 18;
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(barX, barY, barW, barH, 9);
+          else ctx.rect(barX, barY, barW, barH);
+          ctx.fill();
+
+          const pct = parseFloat(el.lifeProgressPct.textContent) || 50;
+          const fillW = Math.max(18, (barW * pct) / 100);
+          ctx.fillStyle = pal.accent;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(barX, barY, fillW, barH, 9);
+          else ctx.rect(barX, barY, fillW, barH);
+          ctx.fill();
+
+          ctx.fillStyle = pal.sub;
+          ctx.font = '500 20px Pretendard, sans-serif';
+          ctx.fillText(`${dict.livedLabel} ${el.lifeProgressPct.textContent}   |   ${el.remWeeks.textContent}`, 600, 468);
+
+          ctx.fillStyle = pal.sub;
+          ctx.globalAlpha = 0.8;
+          ctx.font = '600 22px Pretendard, sans-serif';
+          ctx.fillText("You don't have forever. Make every second count.", 600, 548);
+          ctx.globalAlpha = 1;
+
+          canvas.toBlob((blob) => {
+            if (!blob) {
+              showToast(dict.toastImgErr);
+              return;
+            }
+            if (lastPreviewObjectUrl) {
+              URL.revokeObjectURL(lastPreviewObjectUrl);
+              lastPreviewObjectUrl = null;
+            }
+            lastShareBlob = blob;
+            lastPreviewObjectUrl = URL.createObjectURL(blob);
+            el.sharePreviewImg.src = lastPreviewObjectUrl;
+
+            if (navigator.canShare) {
+              try {
+                const testFile = new File([blob], 'time-left.png', { type: 'image/png' });
+                el.nativeShareImgBtn.style.display = navigator.canShare({ files: [testFile] }) ? 'inline-flex' : 'none';
+              } catch (e) {
+                el.nativeShareImgBtn.style.display = 'none';
+              }
+            }
+            el.imageShareModal.classList.add('open');
+          }, 'image/png');
+        } catch (err) {
+          showToast(i18n[state.lang].toastImgErr);
+        }
+      }
+
+      // --- Wake Lock ---
+      async function requestWakeLock() {
+        const dict = i18n[state.lang];
+        if (!('wakeLock' in navigator)) {
+          el.wakeLockStatus.textContent = dict.wakeLockUnsupported;
+          el.wakeLockStatus.classList.add('unsupported');
+          return;
+        }
+        try {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          el.wakeLockStatus.textContent = dict.wakeLockActive;
+          el.wakeLockStatus.classList.remove('unsupported');
+          wakeLockSentinel.addEventListener('release', () => {
+            el.wakeLockStatus.textContent = '';
+          });
+        } catch (e) {
+          el.wakeLockStatus.textContent = dict.wakeLockUnsupported;
+          el.wakeLockStatus.classList.add('unsupported');
+        }
+      }
+
+      function releaseWakeLock() {
+        if (wakeLockSentinel) {
+          wakeLockSentinel.release().catch(() => {});
+          wakeLockSentinel = null;
+        }
+        el.wakeLockStatus.textContent = '';
+      }
+
+      // --- Event Bindings ---
+      function setAge(newAge) {
+        state.age = Math.min(99, Math.max(1, Number(newAge)));
+        enforceValidTarget(true);
+        syncURLAndStorage();
+        syncControlsUI();
+      }
+
+      function setTargetAge(newTarget, isCustom) {
+        const activeAge = getActiveAge(new Date());
+        const minTarget = activeAge !== null ? activeAge + 1 : 2;
+        if (newTarget < minTarget || newTarget > 150) return;
+
+        state.targetAge = newTarget;
+        state.isCustomTarget = isCustom;
+        syncURLAndStorage();
+        syncControlsUI();
+      }
+
+      document.querySelectorAll('.mode-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.mode = tab.dataset.mode;
+          enforceValidTarget(true);
+          syncURLAndStorage();
+          syncControlsUI();
+        });
+      });
+
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.lang = btn.dataset.lang;
+          syncURLAndStorage();
+          applyLanguage();
+        });
+      });
+
+      document.getElementById('openThemeModalBtn').addEventListener('click', () => openModal('themeModal'));
+      el.currentThemeBtn.addEventListener('click', () => openModal('themeModal'));
+      document.getElementById('prevThemeBtn').addEventListener('click', () => cycleTheme(-1));
+      document.getElementById('nextThemeBtn').addEventListener('click', () => cycleTheme(1));
+
+      el.themesGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-pick-theme]');
+        if (!card) return;
+        setTheme(card.dataset.pickTheme, true);
+        closeModal('themeModal');
+      });
+
+      document.querySelectorAll('[data-size-pick]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.size = btn.dataset.sizePick;
+          applyAppearance();
+          saveToStorage();
+        });
+      });
+
+      el.ageSlider.addEventListener('input', (e) => setAge(e.target.value));
+      el.ageMinusBtn.addEventListener('click', () => setAge(state.age - 1));
+      el.agePlusBtn.addEventListener('click', () => setAge(state.age + 1));
+
+      document.getElementById('decadeChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (chip) setAge(Number(chip.dataset.age));
+      });
+
+      el.dobInput.addEventListener('change', (e) => {
+        const raw = e.target.value;
+        if (!raw) {
+          state.dob = '';
+          el.dobValidationMsg.classList.remove('visible');
+          syncURLAndStorage();
+          syncControlsUI();
+          return;
+        }
+
+        const parsed = parseLocalDate(raw, new Date());
+        if (!parsed) {
+          state.dob = '';
+          el.dobValidationMsg.textContent = i18n[state.lang].dobInvalidMsg;
+          el.dobValidationMsg.classList.add('visible');
+          forceFullTick = true;
+          updateCountdownFrame();
+          return;
+        }
+
+        state.dob = raw;
+        el.dobValidationMsg.classList.remove('visible');
+        enforceValidTarget(true);
+        syncURLAndStorage();
+        syncControlsUI();
+      });
+
+      document.getElementById('targetChips').addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip || chip.disabled) return;
+        const val = chip.dataset.target;
+        if (val === 'custom') {
+          state.isCustomTarget = true;
+          syncControlsUI();
+          el.customTargetInput.focus();
+        } else {
+          setTargetAge(Number(val), false);
+        }
+      });
+
+      el.customTargetInput.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        const activeAge = getActiveAge(new Date());
+        const minTarget = activeAge !== null ? activeAge + 1 : 2;
+        const dict = i18n[state.lang];
+
+        if (isNaN(val) || val < minTarget || val > 150) {
+          el.targetValidationMsg.textContent = dict.targetValidationFmt
+            .replace('{age}', activeAge !== null ? activeAge : 0)
+            .replace('{min}', minTarget);
+          el.targetValidationMsg.classList.add('visible');
+          return;
+        }
+
+        el.targetValidationMsg.classList.remove('visible');
+        state.targetAge = val;
+        state.isCustomTarget = true;
+        syncURLAndStorage();
+        el.targetDisplay.textContent = state.targetAge + dict.ageSuffix;
+        el.countdownSubtitle.textContent = dict.subtitleFmt.replace('{target}', state.targetAge);
+        forceFullTick = true;
+        updateCountdownFrame();
+      });
+
+      el.customTargetInput.addEventListener('blur', () => {
+        el.customTargetInput.value = state.targetAge;
+        el.targetValidationMsg.classList.remove('visible');
+      });
+
+      document.getElementById('clearLocalDataBtn').addEventListener('click', () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+
+        state.mode = 'age';
+        state.age = 50;
+        state.dob = '';
+        state.targetAge = 100;
+        state.isCustomTarget = false;
+        state.theme = 'midnight';
+        state.size = 'md';
+
+        try { window.history.replaceState({}, '', window.location.pathname); } catch (e) {}
+        applyAppearance();
+        syncControlsUI();
+        showToast(i18n[state.lang].toastCleared);
+      });
+
+      function handleAgePick(e) {
+        const btn = e.target.closest('[data-pick-age]');
+        if (!btn) return;
+        const picked = Number(btn.dataset.pickAge);
+        state.mode = 'age';
+        state.targetAge = 100;
+        state.isCustomTarget = false;
+        setAge(picked);
+        el.agesModal.classList.remove('open');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast(i18n[state.lang].toastAgeSet.replace('{age}', picked));
+      }
+
+      el.highlightAgesStrip.addEventListener('click', handleAgePick);
+      el.allAgesGrid.addEventListener('click', handleAgePick);
+
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+      document.getElementById('openAgesModalBtn').addEventListener('click', () => openModal('agesModal'));
+      document.getElementById('openAgesModalBtn2').addEventListener('click', () => openModal('agesModal'));
+      document.getElementById('openGuideBtn').addEventListener('click', () => openModal('guideModal'));
+      document.getElementById('openPrivacyBtn').addEventListener('click', () => openModal('privacyModal'));
+
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) backdrop.classList.remove('open');
+        });
+      });
+
+      document.getElementById('shareImageBtn').addEventListener('click', generateShareCard);
+
+      document.getElementById('downloadImageBtn').addEventListener('click', () => {
+        if (!lastShareBlob) {
+          showToast(i18n[state.lang].toastImgErr);
+          return;
+        }
+        try {
+          const dlUrl = URL.createObjectURL(lastShareBlob);
+          const a = document.createElement('a');
+          a.href = dlUrl;
+          a.download = `TIME-LEFT-target-${state.targetAge}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(dlUrl), 1500);
+        } catch (err) {
+          showToast(i18n[state.lang].toastImgErr);
+        }
+      });
+
+      document.getElementById('nativeShareImgBtn').addEventListener('click', async () => {
+        if (!lastShareBlob || !navigator.share) return;
+        try {
+          const file = new File([lastShareBlob], 'time-left.png', { type: 'image/png' });
+          await navigator.share({ title: 'TIME LEFT', files: [file] });
+        } catch (e) {
+          if (e.name !== 'AbortError') showToast(i18n[state.lang].toastImgErr);
+        }
+      });
+
+      document.getElementById('shareBtn').addEventListener('click', async () => {
+        const shareUrl = buildShareUrl();
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast(i18n[state.lang].toastCopied);
+        } catch (err) {
+          const temp = document.createElement('input');
+          temp.value = shareUrl;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          showToast(i18n[state.lang].toastCopied);
+        }
+      });
+
+      function enterFullscreen() {
+        document.body.classList.add('immersive-mode');
+        requestWakeLock();
+        const docEl = document.documentElement;
+        if (docEl.requestFullscreen) docEl.requestFullscreen().catch(() => {});
+      }
+
+      function exitFullscreen() {
+        document.body.classList.remove('immersive-mode');
+        releaseWakeLock();
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+
+      document.getElementById('fullscreenBtn').addEventListener('click', enterFullscreen);
+      document.getElementById('exitFullscreenBtn').addEventListener('click', exitFullscreen);
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) {
+          document.body.classList.remove('immersive-mode');
+          releaseWakeLock();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && document.body.classList.contains('immersive-mode')) {
+          requestWakeLock();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (document.body.classList.contains('immersive-mode')) exitFullscreen();
+          document.querySelectorAll('.modal-backdrop.open').forEach((m) => m.classList.remove('open'));
+        }
+      });
+
+      document.getElementById('brandReset').addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // --- Initialize ---
+      loadInitialState();
+      enforceValidTarget(false);
+      updateAddressBar();
+      syncControlsUI();
+      startAnimationLoop();
+    })();
+  </script>
+</body>
+</html>
