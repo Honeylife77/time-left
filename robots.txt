@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://time-left-honeylife.pages.dev/sitemap.xml
